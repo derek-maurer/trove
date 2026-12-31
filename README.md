@@ -4,6 +4,22 @@ A private file trove for macOS, iOS, and Android — with an optional self-hoste
 
 > **Stage:** Slice 19 built (December 31, 2026). **Android** (Compose, QR scanning, Hub sync, share target, EXIF-correct previews, Share/Open in…) and **iOS** (SwiftUI app with QR/paste onboarding, Hub sync, Library, Devices, Settings, **Save to Trove Share Extension**, content-first file viewer with share) are installed on the physical phones. **macOS** app built: library window with sidebar/grid/inspector, Hub pair/sync, onboarding, Hub & Sync pane, and an AppKit menu-bar popover with recent files, drop-to-import and file drag-out. Hub Devices supports **Remove** (signed revocation), auto-refreshes pairing requests live, and persists sessions across deploys. LAN direct sync core/FFI/CLI is built and Mac/iOS/Android all have Nearby (LAN) panels (Bonjour/`_trove._tcp` + Noise-TCP, manual address fallback); existing standalone vaults can be adopted into a Hub vault (files + metadata preserved) from CLI/Mac/iOS/Android; Android now has WorkManager background sync; real mDNS discovery→Noise-TCP LAN sync verified end-to-end (harness); macOS UI refreshed to match the mobile/design system (warm custom sidebar, light appearance, fixed sidebar/content/inspector layout, custom header/search/sync/import controls, restyled menu-bar buttons); fixed Android sync failure caused by concurrent WorkManager/foreground sync sessions appending duplicate ledger frames (idempotent ops.bin replay + cross-session `.sync.lock` flock); macOS menu-bar icon now shows a template count badge (`1 new file`, `2 new files`, …) for files synced while Trove isn't being viewed, cleared when the window/popover is opened; Mac menu-bar recent rows and main-window cards are real `public.file-url` drag sources (exported original file, compatible with Finder/Mail/OpenCode); iOS Share Extension now imports + syncs straight to the Hub from the share sheet (vault in App Group, extension links core), so shared files reach the Mac/Hub without opening Trove; share sheets on iOS and Android also accept shared text and links — a single URL is saved as a Markdown link note (`*.md`, auto-tag `link`) and other text as a `*.txt` note — synced like any file and previewed inline on Mac/iOS/Android/Hub; the Mac can also save clipboard text/links with the link button; Hub now owns webhooks centrally (`Devices → Webhooks`, `/api/v1/admin/webhooks`, `TROVE_WEBHOOK_URLS`): every new file from upload or device sync POSTs a `files.added` JSON event to all listeners; paired devices also broadcast signed hash-only new-file announcements over LAN UDP broadcast/multicast (port 47821); Mac background Hub sync now runs every 4s as a fast fallback (verified badge in ~3s from a Hub upload); Mac plays a Glass chime (toggle in Hub & Sync → Alerts) alongside notifications/badge for new files; next: physical-device UI tap-through, remaining drag destination checks, and release signing/notarization.
 
+## Screenshots
+
+| Trove Hub (web) | macOS app |
+| --- | --- |
+| ![Trove Hub web library](docs/screenshots/hub-library.png) | ![Trove macOS library with inspector](docs/screenshots/macos-library.png) |
+
+| iOS app | Android app |
+| --- | --- |
+| <img src="docs/screenshots/ios-library.png" width="300" alt="Trove iOS library"> | <img src="docs/screenshots/android-library.png" width="300" alt="Trove Android library"> |
+
+| Hub file detail | Android file detail |
+| --- | --- |
+| ![Trove Hub file detail](docs/screenshots/hub-file.png) | <img src="docs/screenshots/android-detail.png" width="300" alt="Trove Android file detail"> |
+
+<sub>Screenshots use a synthetic demo vault; no personal files are shown.</sub>
+
 ## What works right now
 
 | Area | State |
