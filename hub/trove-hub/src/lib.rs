@@ -1547,7 +1547,7 @@ async fn file_detail(
     _session: AuthSession,
     AxPath(hash): AxPath<String>,
 ) -> Result<Page, HubError> {
-    let (file, device_name) = {
+    let (file, device_name, text_preview) = {
         let vault = state.inner.vault.lock().unwrap_or_else(|p| p.into_inner());
         let file = vault
             .get_file(&hash)
@@ -1558,9 +1558,23 @@ async fn file_detail(
             .find(|d| d.device_id == file.origin_device)
             .map(|d| d.name)
             .unwrap_or_else(|| "Trove Hub".into());
-        (file, name)
+        let preview = if file.local_available && text_previewable(&file) && file.size <= 256 * 1024 {
+            vault.read_blob(&file.content_hash).ok().map(|bytes| {
+                String::from_utf8_lossy(&bytes)
+                    .chars()
+                    .take(20_000)
+                    .collect::<String>()
+            })
+        } else {
+            None
+        };
+        (file, name, preview)
     };
-    Ok(shell("File", "library", detail_body(&file, &device_name)))
+    Ok(shell(
+        "File",
+        "library",
+        detail_body(&file, &device_name, text_preview.as_deref()),
+    ))
 }
 
 // ───────────────────────────── mutations ─────────────────────────────
@@ -2128,7 +2142,22 @@ fn file_card(f: &FileView, device_names: &HashMap<String, String>) -> Page {
     }
 }
 
-fn detail_body(file: &FileView, device_name: &str) -> Page {
+fn text_previewable(file: &FileView) -> bool {
+    if file.mime.starts_with("text/") {
+        return true;
+    }
+    let ext = file
+        .name
+        .rsplit_once('.')
+        .map(|(_, ext)| ext.to_ascii_lowercase())
+        .unwrap_or_default();
+    matches!(
+        ext.as_str(),
+        "md" | "markdown" | "txt" | "json" | "csv" | "yml" | "yaml" | "log"
+    )
+}
+
+fn detail_body(file: &FileView, device_name: &str, text_preview: Option<&str>) -> Page {
     let hash = &file.content_hash;
     let raw = format!("/files/{hash}/raw");
     let download = format!("/files/{hash}/download");
@@ -2157,6 +2186,8 @@ fn detail_body(file: &FileView, device_name: &str) -> Page {
                         img src=(raw) alt=(file.name);
                     } @else if is_pdf {
                         iframe src=(raw) title=(file.name);
+                    } @else if let Some(text) = text_preview {
+                        pre class="preview-text" { (text) }
                     } @else {
                         div class="preview-glyph" {
                             span { (glyph) }

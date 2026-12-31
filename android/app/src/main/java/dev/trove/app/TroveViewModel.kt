@@ -46,7 +46,12 @@ class TroveViewModel(application: Application) : AndroidViewModel(application) {
     private val appContext = application
     private val repo = TroveRepository(application)
     private var vault: TroveVault? = null
-    private val previewCache = mutableMapOf<String, ImageBitmap?>()
+    private val previewCache = object : LinkedHashMap<String, ImageBitmap>(16, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, ImageBitmap>?): Boolean =
+            size > MAX_CACHED_THUMBS
+    }
+    private var detailPreviewKey: String? = null
+    private var detailPreviewCache: ImageBitmap? = null
     private val lanNsd = LanNsd(application) { peers -> _ui.update { it.copy(lanPeers = peers) } }
     private var lanJob: Job? = null
     val lanPort: Int = 47820
@@ -149,7 +154,7 @@ class TroveViewModel(application: Application) : AndroidViewModel(application) {
                 val opened = repo.openExisting()
                 if (opened == null) error("Vault was not created")
                 vault = opened
-                previewCache.clear()
+                clearPreviews()
                 _ui.update { it.copy(adopting = false, adoptError = null) }
                 refresh()
                 SyncScheduler.schedule(appContext)
@@ -186,7 +191,7 @@ class TroveViewModel(application: Application) : AndroidViewModel(application) {
                     )
                 }
                 // A sync can change local availability; drop stale decoded previews.
-                previewCache.clear()
+                clearPreviews()
             } catch (e: Exception) {
                 val message = e.message ?: "Unknown error"
                 val revoked = message.contains("revoked", ignoreCase = true) ||
@@ -214,7 +219,7 @@ class TroveViewModel(application: Application) : AndroidViewModel(application) {
             try {
                 repo.resetVault()
                 vault = null
-                previewCache.clear()
+                clearPreviews()
                 _ui.value = TroveUiState(loading = false, needsOnboarding = true)
             } catch (e: Exception) {
                 _ui.update { it.copy(syncError = e.message ?: "Could not reset the local vault") }
@@ -288,7 +293,7 @@ class TroveViewModel(application: Application) : AndroidViewModel(application) {
                     val summary = repo.lanServePeer("0.0.0.0:$lanPort", 600u)
                     if (!_ui.value.lanEnabled) break
                     refresh()
-                    previewCache.clear()
+                    clearPreviews()
                     _ui.update { it.copy(syncMessage = "Synced with ${summary.peerName} over LAN") }
                 } catch (e: Exception) {
                     if (!_ui.value.lanEnabled) break
@@ -311,7 +316,7 @@ class TroveViewModel(application: Application) : AndroidViewModel(application) {
             try {
                 val summary = repo.lanSyncWithPeer(trimmed, deviceId)
                 refresh()
-                previewCache.clear()
+                clearPreviews()
                 _ui.update {
                     it.copy(
                         syncing = false,
@@ -418,7 +423,7 @@ class TroveViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             try {
                 repo.removeLocalCopy(current, file.contentHash)
-                previewCache.clear()
+                clearPreviews()
                 refresh()
                 _ui.update { it.copy(syncMessage = "Removed local copy of ${file.name}") }
             } catch (e: Exception) {
@@ -452,12 +457,39 @@ class TroveViewModel(application: Application) : AndroidViewModel(application) {
         super.onCleared()
     }
 
+    /** Small cropped thumbnail for the library grid. */
     suspend fun preview(file: FileSummary): ImageBitmap? {
         val current = vault ?: return null
         val key = "${file.contentHash}:${file.localAvailable}"
-        if (previewCache.containsKey(key)) return previewCache[key]
-        val bitmap = repo.exportPreview(current, file)
+        previewCache[key]?.let { return it }
+        val bitmap = repo.exportPreview(current, file) ?: return null
         previewCache[key] = bitmap
         return bitmap
+    }
+
+    /** Larger uncropped preview for the open detail sheet. */
+    suspend fun detailPreview(file: FileSummary): ImageBitmap? {
+        val current = vault ?: return null
+        val key = "${file.contentHash}:${file.localAvailable}"
+        if (detailPreviewKey == key) detailPreviewCache?.let { return it }
+        val bitmap = repo.exportDetailPreview(current, file) ?: return null
+        detailPreviewKey = key
+        detailPreviewCache = bitmap
+        return bitmap
+    }
+
+    suspend fun textPreview(file: FileSummary): String? {
+        val current = vault ?: return null
+        return repo.textPreview(current, file)
+    }
+
+    private fun clearPreviews() {
+        previewCache.clear()
+        detailPreviewKey = null
+        detailPreviewCache = null
+    }
+
+    private companion object {
+        const val MAX_CACHED_THUMBS = 16
     }
 }

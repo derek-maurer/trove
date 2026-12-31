@@ -517,6 +517,19 @@ struct LibraryContent: View {
                     Spacer(minLength: 4)
                     MacSyncPill()
                     Button {
+                        vm.importClipboardText()
+                    } label: {
+                        Image(systemName: "link.badge.plus")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(TroveColor.ink)
+                            .frame(width: 32, height: 32)
+                            .background(TroveColor.paper)
+                            .clipShape(Circle())
+                            .overlay(Circle().stroke(TroveColor.line, lineWidth: 1))
+                    }
+                    .buttonStyle(.plain)
+                    .help("Save clipboard text or link into Trove")
+                    Button {
                         vm.importViaPanel()
                     } label: {
                         Image(systemName: "plus")
@@ -988,6 +1001,24 @@ struct InspectorView: View {
                 .resizable()
                 .scaledToFit()
                 .frame(maxHeight: 300)
+        } else if let text = vm.textPreview(for: file) {
+            ScrollView {
+                Group {
+                    if file.name.lowercased().hasSuffix(".md"), let attributed = try? AttributedString(markdown: text) {
+                        Text(attributed)
+                    } else {
+                        Text(text)
+                    }
+                }
+                .font(.system(size: 12))
+                .foregroundStyle(TroveColor.ink)
+                .textSelection(.enabled)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(14)
+            }
+            .frame(height: 220)
+            .background(TroveColor.paper)
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         } else {
             ZStack {
                 categoryGradient(file.category)

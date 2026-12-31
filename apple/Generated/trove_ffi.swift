@@ -650,6 +650,8 @@ public protocol TroveVaultProtocol: AnyObject, Sendable {
     
     func importFile(path: String, platform: String, options: IngestOptions?) throws  -> FileSummary
     
+    func importText(text: String, subject: String?, platform: String) throws  -> FileSummary
+    
     func listFiles(includeTrashed: Bool)  -> [FileSummary]
     
     func opCount()  -> UInt64
@@ -855,6 +857,18 @@ open func importFile(path: String, platform: String, options: IngestOptions?)thr
         FfiConverterString.lower(path),
         FfiConverterString.lower(platform),
         FfiConverterOptionTypeIngestOptions.lower(options),uniffiCallStatus
+    )
+})
+}
+    
+open func importText(text: String, subject: String?, platform: String)throws  -> FileSummary  {
+    return try  FfiConverterTypeFileSummary_lift(try rustCallWithError(FfiConverterTypeFfiError_lift) {
+        uniffiCallStatus in
+    uniffi_trove_ffi_fn_method_trovevault_import_text(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(text),
+        FfiConverterOptionString.lower(subject),
+        FfiConverterString.lower(platform),uniffiCallStatus
     )
 })
 }
@@ -2562,6 +2576,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_trove_ffi_checksum_method_trovevault_import_file() != 30483) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_trove_ffi_checksum_method_trovevault_import_text() != 48075) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_trove_ffi_checksum_method_trovevault_list_files() != 69) {

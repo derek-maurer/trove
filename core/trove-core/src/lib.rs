@@ -8,6 +8,7 @@ pub mod noise;
 pub mod op;
 pub mod pairing;
 pub mod policy;
+pub mod share;
 pub mod sync;
 pub mod vault;
 
@@ -23,5 +24,6 @@ pub use noise::{handshake_in_memory, NoiseHandshake, SecureChannel};
 pub use op::{Category, FileAdded, LedgerOp, OpKind};
 pub use pairing::{safety_code, HubPairingCode, PairingInvite, TrustBundle};
 pub use policy::{FilePreference, SyncMode, SyncPolicy};
+pub use share::{shared_text_file, SharedTextFile};
 pub use sync::{BlobReceiver, SyncMessage, WantedBlob};
 pub use vault::{ApplyOutcome, DeviceView, FileView, SyncReport, Vault};

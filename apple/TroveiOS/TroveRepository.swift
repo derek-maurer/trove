@@ -155,6 +155,28 @@ final class TroveRepository {
         return UIImage(contentsOfFile: out.path)
     }
 
+    static func isTextLike(_ file: FileSummary) -> Bool {
+        if file.mime.hasPrefix("text/") { return true }
+        let ext = (file.name as NSString).pathExtension.lowercased()
+        return ["md", "markdown", "txt", "json", "csv", "yml", "yaml", "log"].contains(ext)
+    }
+
+    /// Small text/link notes (shared links are Markdown, shared text is .txt)
+    /// are previewed inline in the detail sheet.
+    func textPreview(_ vault: TroveVault, for file: FileSummary) -> String? {
+        guard file.localAvailable, Self.isTextLike(file), file.size <= 256 * 1024 else { return nil }
+        let out = previewDir.appendingPathComponent("\(file.contentHash).txt")
+        if !FileManager.default.fileExists(atPath: out.path) {
+            do {
+                try vault.exportFile(contentHash: file.contentHash, destination: out.path)
+            } catch {
+                return nil
+            }
+        }
+        guard let data = try? Data(contentsOf: out) else { return nil }
+        return String(data: data, encoding: .utf8)
+    }
+
     /// Materialize a local copy of the original file so the system share sheet
     /// (AirDrop, Messages, Open in another app…) can hand it to another app.
     func shareFileURL(_ vault: TroveVault, for file: FileSummary) -> URL? {

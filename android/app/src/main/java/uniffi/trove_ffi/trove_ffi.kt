@@ -782,6 +782,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_trove_ffi_checksum_method_trovevault_import_file(
     ): Int
+    external fun uniffi_trove_ffi_checksum_method_trovevault_import_text(
+    ): Int
     external fun uniffi_trove_ffi_checksum_method_trovevault_list_files(
     ): Int
     external fun uniffi_trove_ffi_checksum_method_trovevault_op_count(
@@ -864,6 +866,8 @@ internal object UniffiLib {
     external fun uniffi_trove_ffi_fn_method_trovevault_import_bytes(`ptr`: Long,`displayName`: RustBuffer.ByValue,`data`: RustBuffer.ByValue,`platform`: RustBuffer.ByValue,`options`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_trove_ffi_fn_method_trovevault_import_file(`ptr`: Long,`path`: RustBuffer.ByValue,`platform`: RustBuffer.ByValue,`options`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_trove_ffi_fn_method_trovevault_import_text(`ptr`: Long,`text`: RustBuffer.ByValue,`subject`: RustBuffer.ByValue,`platform`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_trove_ffi_fn_method_trovevault_list_files(`ptr`: Long,`includeTrashed`: Byte,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
@@ -1097,6 +1101,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_trove_ffi_checksum_method_trovevault_import_file() and 0xFFFF) != 30483) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_trove_ffi_checksum_method_trovevault_import_text() and 0xFFFF) != 48075) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_trove_ffi_checksum_method_trovevault_list_files() and 0xFFFF) != 69) {
@@ -1646,6 +1653,8 @@ public interface TroveVaultInterface {
     
     fun `importFile`(`path`: kotlin.String, `platform`: kotlin.String, `options`: IngestOptions?): FileSummary
     
+    fun `importText`(`text`: kotlin.String, `subject`: kotlin.String?, `platform`: kotlin.String): FileSummary
+    
     fun `listFiles`(`includeTrashed`: kotlin.Boolean): List<FileSummary>
     
     fun `opCount`(): kotlin.ULong
@@ -1929,6 +1938,23 @@ open class TroveVault: Disposable, AutoCloseable, TroveVaultInterface
         FfiConverterString.lower(`path`),
         FfiConverterString.lower(`platform`),
         FfiConverterOptionalTypeIngestOptions.lower(`options`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    @Throws(FfiException::class)override fun `importText`(`text`: kotlin.String, `subject`: kotlin.String?, `platform`: kotlin.String): FileSummary {
+            return FfiConverterTypeFileSummary.lift(
+    callWithHandle {
+    uniffiRustCallWithError(FfiException) { _status ->
+    UniffiLib.uniffi_trove_ffi_fn_method_trovevault_import_text(
+        it,
+        
+        FfiConverterString.lower(`text`),
+        FfiConverterOptionalString.lower(`subject`),
+        FfiConverterString.lower(`platform`),_status)
 }
     }
     )

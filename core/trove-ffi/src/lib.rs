@@ -385,6 +385,18 @@ impl TroveVault {
         })
     }
 
+    pub fn import_text(
+        &self,
+        text: String,
+        subject: Option<String>,
+        platform: String,
+    ) -> Result<FileSummary, FfiError> {
+        self.with_result(|v| {
+            Ok(v.import_shared_text(&text, subject.as_deref(), &platform)?
+                .into())
+        })
+    }
+
     pub fn rename_file(&self, content_hash: String, name: String) -> Result<(), FfiError> {
         self.with_result(|v| Ok(v.rename_file(&content_hash, &name)?))
     }

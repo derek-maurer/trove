@@ -5,9 +5,21 @@ import UniformTypeIdentifiers
 private let troveAppGroup = "group.com.trove.native"
 
 struct SharedItem: Identifiable {
+    enum Kind {
+        case file
+        case link
+        case text
+    }
+
     let id = UUID()
     let name: String
     let size: Int64
+    let kind: Kind
+}
+
+struct StagedText {
+    let text: String
+    let subject: String?
 }
 
 final class ShareModel: ObservableObject {
@@ -23,6 +35,7 @@ final class ShareViewController: UIViewController {
     private let model = ShareModel()
     private var hosting: UIHostingController<ShareSheetView>?
     private var stagedFolders: [URL] = []
+    private var stagedTexts: [StagedText] = []
     private let foldersLock = NSLock()
 
     override func viewDidLoad() {
@@ -52,18 +65,40 @@ final class ShareViewController: UIViewController {
             model.error = "Nothing was shared with Trove."
             return
         }
+        let textItems = items.map { ($0.attributedContentText?.string ?? "").trimmingCharacters(in: .whitespacesAndNewlines) }
+        let sharedSubject = textItems.first(where: { !$0.isEmpty })
         let group = DispatchGroup()
         let lock = NSLock()
         var staged: [SharedItem] = []
         for provider in providers {
             group.enter()
-            let type = provider.registeredTypeIdentifiers.first(where: { UTType($0)?.conforms(to: .data) == true }) ?? UTType.data.identifier
-            provider.loadFileRepresentation(forTypeIdentifier: type) { [weak self] url, _ in
-                defer { group.leave() }
-                guard let self, let url, let item = self.stage(url: url, provider: provider) else { return }
-                lock.lock()
-                staged.append(item)
-                lock.unlock()
+            if let urlType = Self.sharedURLType(in: provider) {
+                provider.loadItem(forTypeIdentifier: urlType) { [weak self] item, _ in
+                    defer { group.leave() }
+                    guard let self, let value = Self.urlString(from: item),
+                          let stagedItem = self.stageText(value, subject: Self.subjectTitle(sharedSubject, for: value)) else { return }
+                    lock.lock()
+                    staged.append(stagedItem)
+                    lock.unlock()
+                }
+            } else if let textType = Self.sharedTextType(in: provider) {
+                provider.loadItem(forTypeIdentifier: textType) { [weak self] item, _ in
+                    defer { group.leave() }
+                    guard let self, let value = Self.textString(from: item),
+                          let stagedItem = self.stageText(value, subject: Self.subjectTitle(sharedSubject, for: value)) else { return }
+                    lock.lock()
+                    staged.append(stagedItem)
+                    lock.unlock()
+                }
+            } else {
+                let type = provider.registeredTypeIdentifiers.first(where: { UTType($0)?.conforms(to: .data) == true }) ?? UTType.data.identifier
+                provider.loadFileRepresentation(forTypeIdentifier: type) { [weak self] url, _ in
+                    defer { group.leave() }
+                    guard let self, let url, let item = self.stage(url: url, provider: provider) else { return }
+                    lock.lock()
+                    staged.append(item)
+                    lock.unlock()
+                }
             }
         }
         group.notify(queue: .main) { [weak self] in
@@ -71,8 +106,82 @@ final class ShareViewController: UIViewController {
             let sorted = staged.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
             self.model.staged = sorted
             self.model.loading = false
-            if sorted.isEmpty { self.model.error = "Trove could not read the shared item. Try sharing it as a file instead." }
+            if sorted.isEmpty { self.model.error = "Trove could not read the shared item. Try sharing a file, link, or text instead." }
         }
+    }
+
+    /// A shared web link (Safari, Chrome, …) — not a file URL.
+    private static func sharedURLType(in provider: NSItemProvider) -> String? {
+        provider.registeredTypeIdentifiers.first { identifier in
+            guard let type = UTType(identifier) else { return false }
+            return type.conforms(to: .url) && !type.conforms(to: .fileURL)
+        }
+    }
+
+    /// Shared plain text (Notes, selected text, links shared as text, …).
+    private static func sharedTextType(in provider: NSItemProvider) -> String? {
+        provider.registeredTypeIdentifiers.first { identifier in
+            guard let type = UTType(identifier) else { return false }
+            return type.conforms(to: .plainText)
+        }
+    }
+
+    private static func urlString(from item: NSSecureCoding?) -> String? {
+        if let url = item as? URL { return url.absoluteString }
+        if let url = item as? NSURL { return url.absoluteString }
+        if let string = item as? String { return string.trimmingCharacters(in: .whitespacesAndNewlines) }
+        if let string = item as? NSString { return (string as String).trimmingCharacters(in: .whitespacesAndNewlines) }
+        if let data = item as? Data, let string = String(data: data, encoding: .utf8) {
+            return string.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        return nil
+    }
+
+    private static func textString(from item: NSSecureCoding?) -> String? {
+        if let string = item as? String { return string }
+        if let string = item as? NSString { return string as String }
+        if let attributed = item as? NSAttributedString { return attributed.string }
+        if let data = item as? Data { return String(data: data, encoding: .utf8) }
+        return nil
+    }
+
+    private static func looksLikeLink(_ text: String) -> Bool {
+        guard !text.isEmpty, !text.contains(where: { $0.isWhitespace }) else { return false }
+        let lower = text.lowercased()
+        return lower.hasPrefix("http://") || lower.hasPrefix("https://")
+    }
+
+    /// The extension item's `attributedContentText` is sometimes the page/note
+    /// title and sometimes just the shared text again; only keep it as a title
+    /// when it adds information.
+    private static func subjectTitle(_ candidate: String?, for text: String) -> String? {
+        guard let candidate else { return nil }
+        let trimmed = candidate.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, trimmed != text.trimmingCharacters(in: .whitespacesAndNewlines), !looksLikeLink(trimmed) else { return nil }
+        return trimmed
+    }
+
+    private func stageText(_ text: String, subject: String?) -> SharedItem? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        let cleanedSubject = subject?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let effectiveSubject = (cleanedSubject?.isEmpty ?? true) ? nil : cleanedSubject
+        let isLink = Self.looksLikeLink(trimmed)
+        let preview: String
+        if let subject = effectiveSubject {
+            preview = subject
+        } else if isLink, let host = URL(string: trimmed)?.host {
+            preview = host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
+        } else if let firstLine = trimmed.split(whereSeparator: \.isNewline).first {
+            preview = String(firstLine.prefix(64))
+        } else {
+            preview = isLink ? "Link" : "Text"
+        }
+        foldersLock.lock()
+        stagedTexts.append(StagedText(text: trimmed, subject: effectiveSubject))
+        foldersLock.unlock()
+        let size = Int64(trimmed.utf8.count)
+        return SharedItem(name: preview, size: size, kind: isLink ? .link : .text)
     }
 
     private func stagingDirectory() -> URL? {
@@ -97,7 +206,7 @@ final class ShareViewController: UIViewController {
             foldersLock.lock()
             stagedFolders.append(folder)
             foldersLock.unlock()
-            return SharedItem(name: name, size: size)
+            return SharedItem(name: name, size: size, kind: .file)
         } catch {
             try? fm.removeItem(at: folder)
             return nil
@@ -126,10 +235,18 @@ final class ShareViewController: UIViewController {
         return files
     }
 
+    private func currentStagedTexts() -> [StagedText] {
+        foldersLock.lock()
+        let texts = stagedTexts
+        foldersLock.unlock()
+        return texts
+    }
+
     private func removeStagedFolders() {
         foldersLock.lock()
         let folders = stagedFolders
         stagedFolders.removeAll()
+        stagedTexts.removeAll()
         foldersLock.unlock()
         for folder in folders { try? FileManager.default.removeItem(at: folder) }
     }
@@ -150,11 +267,12 @@ final class ShareViewController: UIViewController {
         guard !model.saving, !model.savedLocally else { return }
         guard let vaultDir = vaultDirectory(),
               FileManager.default.fileExists(atPath: vaultDir.appendingPathComponent("vault.json").path) else {
-            model.error = "Open Trove and pair with your Hub once before saving shared files."
+            model.error = "Open Trove and pair with your Hub once before saving shared items."
             return
         }
         let files = currentStagedFiles()
-        guard !files.isEmpty else { return }
+        let texts = currentStagedTexts()
+        guard !files.isEmpty || !texts.isEmpty else { return }
         let dataDir = vaultDir.path
         model.saving = true
         model.error = nil
@@ -167,6 +285,10 @@ final class ShareViewController: UIViewController {
                 var importedHashes: [String] = []
                 for file in files {
                     let summary = try vault.importFile(path: file.path, platform: "ios", options: nil)
+                    importedHashes.append(summary.contentHash)
+                }
+                for item in texts {
+                    let summary = try vault.importText(text: item.text, subject: item.subject, platform: "ios")
                     importedHashes.append(summary.contentHash)
                 }
                 removeStagedFolders()
@@ -229,7 +351,7 @@ struct ShareSheetView: View {
                     }.frame(width: 38, height: 38)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Save to Trove").font(.system(size: 20, weight: .bold)).foregroundStyle(ink)
-                        Text(model.loading ? "Reading shared item…" : "\(model.staged.count) file\(model.staged.count == 1 ? "" : "s") from another app")
+                        Text(model.loading ? "Reading shared item…" : "\(model.staged.count) item\(model.staged.count == 1 ? "" : "s") from another app")
                             .font(.footnote).foregroundStyle(muted)
                     }
                 }
@@ -238,7 +360,8 @@ struct ShareSheetView: View {
                     VStack(spacing: 6) {
                         ForEach(model.staged.prefix(4)) { item in
                             HStack(spacing: 10) {
-                                Image(systemName: "doc").foregroundStyle(Color(red: 0.722, green: 0.392, blue: 0.071))
+                                Image(systemName: item.kind == .link ? "link" : (item.kind == .text ? "text.alignleft" : "doc"))
+                                    .foregroundStyle(Color(red: 0.722, green: 0.392, blue: 0.071))
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(item.name).font(.subheadline.weight(.semibold)).foregroundStyle(ink).lineLimit(1)
                                     Text(formatSize(item.size)).font(.caption).foregroundStyle(muted)

@@ -6,6 +6,7 @@ use crate::identity::{random_hex, read_identity, write_identity, DevicePublic, I
 use crate::op::{device_public_from_paired, Category, DevicePaired, FileAdded, LedgerOp, OpKind};
 use crate::pairing::{PairingInvite, TrustBundle, INVITE_DEFAULT_TTL_MS, PROTOCOL_VERSION};
 use crate::policy::{should_auto_fetch, FilePreference, SyncPolicy};
+use crate::share::shared_text_file;
 use crate::sync::WantedBlob;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
@@ -830,7 +831,13 @@ impl Vault {
         signals: Option<IngestSignals>,
     ) -> Result<FileView> {
         let file = File::open(path.as_ref())?;
-        self.import_reader_named(file, display_name, platform, signals.unwrap_or_default())
+        self.import_reader_named(
+            file,
+            display_name,
+            platform,
+            signals.unwrap_or_default(),
+            &[],
+        )
     }
 
     pub fn import_bytes(
@@ -845,6 +852,29 @@ impl Vault {
             display_name,
             platform,
             signals.unwrap_or_default(),
+            &[],
+        )
+    }
+
+    /// Import shared text or a shared link as a small note file: a single
+    /// http(s) URL becomes a Markdown link note (auto-tag `link`), everything
+    /// else a plain-text note. `subject` is the share title when the platform
+    /// supplies one (page title, note title).
+    pub fn import_shared_text(
+        &mut self,
+        text: &str,
+        subject: Option<&str>,
+        platform: &str,
+    ) -> Result<FileView> {
+        let note = shared_text_file(text, subject)
+            .ok_or_else(|| TroveError::InvalidData("shared text is empty".into()))?;
+        let extra_tags: &[&str] = if note.is_link { &["link"] } else { &[] };
+        self.import_reader_named(
+            Cursor::new(note.content),
+            &note.display_name,
+            platform,
+            IngestSignals::default(),
+            extra_tags,
         )
     }
 
@@ -854,8 +884,18 @@ impl Vault {
         display_name: &str,
         platform: &str,
         signals: IngestSignals,
+        extra_auto_tags: &[&str],
     ) -> Result<FileView> {
-        let classification = classify(display_name, None, &signals);
+        let mut classification = classify(display_name, None, &signals);
+        for raw in extra_auto_tags {
+            if let Some(tag) = normalize_tag(raw) {
+                if !classification.auto_tags.contains(&tag) {
+                    classification.auto_tags.push(tag);
+                }
+            }
+        }
+        classification.auto_tags.sort();
+        classification.auto_tags.dedup();
         let imported = self.store.import_reader(reader)?;
         if imported.manifest.chunk_size != CHUNK_SIZE {
             return Err(TroveError::InvalidData("unexpected chunk size".into()));
@@ -1677,5 +1717,42 @@ mod tests {
         assert_eq!(reopened.op_count(), count);
         assert_eq!(reopened.list_files(false).len(), 1);
         assert_eq!(reopened.vault_name(), "Dup Log");
+    }
+
+    #[test]
+    fn shared_link_and_text_import_as_notes() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut vault = Vault::create(dir.path(), "Share", "Phone", "ios").unwrap();
+
+        let link = vault
+            .import_shared_text("https://example.com/article", Some("Example Article"), "ios")
+            .unwrap();
+        assert_eq!(link.name, "Example Article.md");
+        assert_eq!(link.category, Category::Documents);
+        assert_eq!(link.mime, "text/markdown");
+        assert!(link.auto_tags.contains(&"link".to_string()));
+        assert_eq!(
+            String::from_utf8(vault.read_blob(&link.content_hash).unwrap()).unwrap(),
+            "# Example Article\n\nhttps://example.com/article\n"
+        );
+
+        let note = vault
+            .import_shared_text("Bring the umbrella\nIt might rain", None, "android")
+            .unwrap();
+        assert_eq!(note.name, "Bring the umbrella.txt");
+        assert_eq!(note.category, Category::Documents);
+        assert_eq!(note.mime, "text/plain");
+        assert!(note.auto_tags.contains(&"document".to_string()));
+        assert!(!note.auto_tags.contains(&"link".to_string()));
+        assert_eq!(note.origin_platform, "android");
+        assert_eq!(
+            String::from_utf8(vault.read_blob(&note.content_hash).unwrap()).unwrap(),
+            "Bring the umbrella\nIt might rain\n"
+        );
+
+        assert!(matches!(
+            vault.import_shared_text("   ", None, "ios"),
+            Err(TroveError::InvalidData(_))
+        ));
     }
 }

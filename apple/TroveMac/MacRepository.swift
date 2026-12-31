@@ -80,6 +80,10 @@ final class MacRepository {
         try vault.importFile(path: path, platform: "macos", options: nil)
     }
 
+    func importText(_ vault: TroveVault, text: String, subject: String? = nil) throws -> FileSummary {
+        try vault.importText(text: text, subject: subject, platform: "macos")
+    }
+
     /// Export a vault file directly to a caller-chosen URL (used by the
     /// NSFilePromiseProvider drag-out delegate, off the main thread).
     func exportOriginal(contentHash: String, to destination: URL) throws {
@@ -100,6 +104,27 @@ final class MacRepository {
             }
         }
         return Self.orientedImage(url: out, maxPixel: 1600)
+    }
+
+    static func isTextLike(_ file: FileSummary) -> Bool {
+        if file.mime.hasPrefix("text/") { return true }
+        let ext = (file.name as NSString).pathExtension.lowercased()
+        return ["md", "markdown", "txt", "json", "csv", "yml", "yaml", "log"].contains(ext)
+    }
+
+    /// Inline preview for small text/link notes (shared links are Markdown, shared text is .txt).
+    func textPreview(_ vault: TroveVault, for file: FileSummary) -> String? {
+        guard file.localAvailable, Self.isTextLike(file), file.size <= 256 * 1024 else { return nil }
+        let out = previewDir.appendingPathComponent("\(file.contentHash).txt")
+        if !FileManager.default.fileExists(atPath: out.path) {
+            do {
+                try vault.exportFile(contentHash: file.contentHash, destination: out.path)
+            } catch {
+                return nil
+            }
+        }
+        guard let data = try? Data(contentsOf: out) else { return nil }
+        return String(data: data, encoding: .utf8)
     }
 
     /// Decode with ImageIO so EXIF orientation is applied (same behavior as iOS UIImage).

@@ -679,6 +679,28 @@ struct FileDetailSheet: View {
         return String(ext).uppercased()
     }
 
+    @ViewBuilder
+    private func textPreviewView(_ text: String) -> some View {
+        ScrollView {
+            Group {
+                if file.name.lowercased().hasSuffix(".md"), let attributed = try? AttributedString(markdown: text) {
+                    Text(attributed)
+                } else {
+                    Text(text)
+                }
+            }
+            .font(.system(size: 14))
+            .foregroundStyle(TroveColor.ink)
+            .textSelection(.enabled)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(16)
+        }
+        .frame(maxWidth: .infinity)
+        .frame(maxHeight: 380)
+        .background(TroveColor.paper)
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
@@ -690,6 +712,8 @@ struct FileDetailSheet: View {
                             .scaledToFit()
                             .frame(maxWidth: .infinity)
                             .frame(maxHeight: 520)
+                    } else if let text = vm.textPreview(for: file) {
+                        textPreviewView(text)
                     } else {
                         ZStack {
                             categoryGradient(file.category)

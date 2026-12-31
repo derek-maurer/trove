@@ -758,3 +758,31 @@ async fn webhook_api_persists_and_fires_on_upload() {
         "webhook still listed: {listed}"
     );
 }
+
+#[tokio::test]
+async fn text_and_link_notes_preview_in_detail() {
+    let dir = tempfile::tempdir().unwrap();
+    let app = build(dir.path(), false);
+    let cookie = login(&app).await;
+
+    let note = b"# Example Article\n\nhttps://example.com/article\n";
+    let (content_type, multipart_body) = multipart_upload("Example Article.md", "text/markdown", note);
+    let upload = Request::builder()
+        .method(Method::POST)
+        .uri("/upload")
+        .header(header::HOST, "hub.test")
+        .header(header::COOKIE, &cookie)
+        .header(header::CONTENT_TYPE, content_type)
+        .body(Body::from(multipart_body))
+        .unwrap();
+    let res = send(&app, upload).await;
+    assert_eq!(res.status(), StatusCode::SEE_OTHER);
+
+    let home = body_string(send(&app, get("/", Some(&cookie))).await).await;
+    assert!(home.contains("Example Article.md"));
+    let hash = extract_hash(&home);
+    let detail = body_string(send(&app, get(&format!("/files/{hash}"), Some(&cookie))).await).await;
+    assert!(detail.contains("preview-text"), "detail missing text preview: {detail}");
+    assert!(detail.contains("https://example.com/article"));
+}
+

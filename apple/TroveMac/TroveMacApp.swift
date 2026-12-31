@@ -51,19 +51,74 @@ struct MacSettingsView: View {
     }
 }
 
+/// Monochrome template glyph echoing the Trove app mark: a slightly tilted
+/// card (square + text lines) tucked into the rounded tray, with the tray's
+/// slot cut out. Drawn at 18×18pt so it reads crisply in the menu bar.
+enum TroveMenuBarIcon {
+    static let glyphSize: CGFloat = 18
+
+    static func drawGlyph(in rect: NSRect) {
+        let s = rect.width / glyphSize
+        func r(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat) -> NSRect {
+            NSRect(x: rect.minX + x * s, y: rect.minY + y * s, width: w * s, height: h * s)
+        }
+
+        // Card tucked behind the tray.
+        let card = NSBezierPath()
+        card.windingRule = .evenOdd
+        card.appendRoundedRect(r(3.9, 6.0, 10.2, 10.8), xRadius: 2.3 * s, yRadius: 2.3 * s)
+        card.appendRoundedRect(r(5.2, 13.6, 2.0, 2.0), xRadius: 0.6 * s, yRadius: 0.6 * s)
+        for (x, y, w) in [(5.2, 11.8, 6.6), (5.2, 10.0, 4.6), (5.2, 8.2, 5.8)] {
+            card.appendRoundedRect(r(x, y, w, 1.05), xRadius: 0.525 * s, yRadius: 0.525 * s)
+        }
+        let pivot = NSPoint(x: rect.midX, y: rect.minY + 11.4 * s)
+        let transform = NSAffineTransform()
+        transform.translateX(by: pivot.x, yBy: pivot.y)
+        transform.rotate(byDegrees: 5)
+        transform.translateX(by: -pivot.x, yBy: -pivot.y)
+        card.transform(using: transform as AffineTransform)
+        NSColor.black.setFill()
+        if let context = NSGraphicsContext.current?.cgContext {
+            // Clip the card at the tray line so the tray's slot hole stays open.
+            context.saveGState()
+            context.clip(to: r(-1.0, 7.3, 20.0, 12.0))
+            card.fill()
+            context.restoreGState()
+        } else {
+            card.fill()
+        }
+
+        // Rounded tray in front with the slot cut out.
+        let tray = NSBezierPath()
+        tray.windingRule = .evenOdd
+        tray.appendRoundedRect(r(1.5, 1.5, 15.0, 6.3), xRadius: 2.9 * s, yRadius: 2.9 * s)
+        tray.appendRoundedRect(r(6.1, 4.8, 5.8, 1.5), xRadius: 0.75 * s, yRadius: 0.75 * s)
+        tray.fill()
+    }
+
+    static func image() -> NSImage {
+        let image = NSImage(size: NSSize(width: glyphSize, height: glyphSize), flipped: false) { rect in
+            drawGlyph(in: rect)
+            return true
+        }
+        image.isTemplate = true
+        return image
+    }
+}
+
 enum TroveMenuBarBadge {
     static func image(count: Int) -> NSImage {
         let label = count > 99 ? "99+" : "\(count)"
         let badgeDiameter: CGFloat = label.count > 1 ? 15 : 13
-        let width: CGFloat = badgeDiameter + 17
+        let width: CGFloat = badgeDiameter + TroveMenuBarIcon.glyphSize
         let height: CGFloat = 20
         let image = NSImage(size: NSSize(width: width, height: height), flipped: false) { _ in
-            let config = NSImage.SymbolConfiguration(pointSize: 15, weight: .medium)
-            if let symbol = NSImage(systemSymbolName: "archivebox.fill", accessibilityDescription: "Trove")?.withSymbolConfiguration(config) {
-                let size = symbol.size
-                let rect = NSRect(x: 0, y: (height - size.height) / 2, width: min(size.width, 19), height: size.height)
-                symbol.draw(in: rect, from: .zero, operation: .sourceOver, fraction: 1.0)
-            }
+            TroveMenuBarIcon.drawGlyph(in: NSRect(
+                x: 1,
+                y: 1,
+                width: TroveMenuBarIcon.glyphSize,
+                height: TroveMenuBarIcon.glyphSize
+            ))
             let badgeRect = NSRect(
                 x: width - badgeDiameter,
                 y: height - badgeDiameter,
@@ -210,9 +265,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, UNU
     private func updateBadge(_ count: Int) {
         guard let button = statusItem?.button else { return }
         if count <= 0 {
-            let image = NSImage(systemSymbolName: "archivebox.fill", accessibilityDescription: "Trove")
-            image?.isTemplate = true
-            button.image = image
+            button.image = TroveMenuBarIcon.image()
             button.title = ""
             button.toolTip = "Trove"
             return
@@ -236,9 +289,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, UNU
     private func setupStatusItem() {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         if let button = item.button {
-            let image = NSImage(systemSymbolName: "archivebox.fill", accessibilityDescription: "Trove")
-            image?.isTemplate = true
-            button.image = image
+            button.image = TroveMenuBarIcon.image()
             button.toolTip = "Trove"
             button.target = self
             button.action = #selector(togglePopover(_:))

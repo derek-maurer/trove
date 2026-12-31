@@ -24,7 +24,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.InsertDriveFile
+import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -61,15 +63,20 @@ class ShareActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val uris = extractUris(intent)
-        if (uris.isEmpty()) {
+        val sharedText = extractText(intent)
+        val subject = intent?.getStringExtra(Intent.EXTRA_SUBJECT)
+        if (uris.isEmpty() && sharedText == null) {
             finish()
             return
         }
         lifecycleScope.launch {
             try {
-                staged = repo.stageSharedUris(uris)
+                val items = mutableListOf<StagedShare>()
+                sharedText?.let { text -> repo.stageSharedText(text, subject)?.let(items::add) }
+                if (uris.isNotEmpty()) items.addAll(repo.stageSharedUris(uris))
+                staged = items
             } catch (e: Exception) {
-                error = e.message ?: "Could not read the shared files"
+                error = e.message ?: "Could not read the shared item"
             }
         }
         setContent {
@@ -93,7 +100,7 @@ class ShareActivity : ComponentActivity() {
         lifecycleScope.launch {
             try {
                 val vault = repo.openExisting()
-                    ?: error("Open Trove and pair with your Hub once before saving shared files.")
+                    ?: error("Open Trove and pair with your Hub once before saving shared items.")
                 val imported = repo.importStaged(vault, staged.orEmpty())
                 if (repo.hubUrl() != null) {
                     syncing = true
@@ -125,6 +132,15 @@ class ShareActivity : ComponentActivity() {
             },
         )
         finish()
+    }
+
+    private fun extractText(intent: Intent?): String? {
+        if (intent == null) return null
+        val text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()
+            ?: intent.clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.let { item ->
+                item.text?.toString() ?: item.coerceToText(this)?.toString()
+            }
+        return text?.trim()?.takeIf { it.isNotEmpty() }
     }
 
     private fun extractUris(intent: Intent?): List<Uri> {
@@ -193,7 +209,7 @@ private fun ShareSheetScreen(
                     Column(Modifier.weight(1f)) {
                         Text("Save to Trove", style = MaterialTheme.typography.titleLarge, color = TroveInk)
                         Text(
-                            if (staged == null) "Reading shared item…" else "${staged.size} file${if (staged.size == 1) "" else "s"} from another app",
+                            if (staged == null) "Reading shared item…" else "${staged.size} item${if (staged.size == 1) "" else "s"} from another app",
                             style = MaterialTheme.typography.bodySmall,
                             color = TroveMuted,
                         )
@@ -209,7 +225,16 @@ private fun ShareSheetScreen(
                             modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
                         ) {
                             Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Outlined.InsertDriveFile, contentDescription = null, tint = TroveAmberDeep, modifier = Modifier.size(20.dp))
+                                Icon(
+                                    when {
+                                        item.text == null -> Icons.Outlined.InsertDriveFile
+                                        item.isLink -> Icons.Outlined.Link
+                                        else -> Icons.Outlined.Description
+                                    },
+                                    contentDescription = null,
+                                    tint = TroveAmberDeep,
+                                    modifier = Modifier.size(20.dp),
+                                )
                                 Spacer(Modifier.width(10.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text(item.name, style = MaterialTheme.typography.titleSmall, color = TroveInk, maxLines = 1, overflow = TextOverflow.Ellipsis)

@@ -34,6 +34,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CloudOff
@@ -754,7 +755,10 @@ private fun FileDetailSheet(file: FileSummary, vm: TroveViewModel, onDismiss: ()
     val screenHeight = LocalConfiguration.current.screenHeightDp.dp
     val heroHeight = (screenHeight * 0.46f).coerceIn(240.dp, 460.dp)
     val bitmap by produceState<ImageBitmap?>(initialValue = null, key1 = file.contentHash, key2 = file.localAvailable) {
-        value = vm.preview(file)
+        value = vm.detailPreview(file)
+    }
+    val textContent by produceState<String?>(initialValue = null, key1 = file.contentHash, key2 = file.localAvailable) {
+        value = vm.textPreview(file)
     }
     var showDetails by remember(file.contentHash) { mutableStateOf(false) }
     var sharing by remember(file.contentHash) { mutableStateOf(false) }
@@ -782,7 +786,7 @@ private fun FileDetailSheet(file: FileSummary, vm: TroveViewModel, onDismiss: ()
                     .height(heroHeight)
                     .clip(RoundedCornerShape(18.dp))
                     .then(
-                        if (bitmap != null) Modifier.background(TrovePaper)
+                        if (bitmap != null || textContent != null) Modifier.background(TrovePaper)
                         else Modifier.background(categoryBrush(file.category)),
                     ),
                 contentAlignment = Alignment.Center,
@@ -794,6 +798,20 @@ private fun FileDetailSheet(file: FileSummary, vm: TroveViewModel, onDismiss: ()
                         contentScale = ContentScale.Fit,
                         modifier = Modifier.fillMaxSize().padding(6.dp),
                     )
+                } else if (textContent != null) {
+                    SelectionContainer {
+                        Text(
+                            textContent!!,
+                            color = TroveInk,
+                            style = MaterialTheme.typography.bodySmall,
+                            fontSize = 13.sp,
+                            lineHeight = 19.sp,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .verticalScroll(rememberScrollState())
+                                .padding(14.dp),
+                        )
+                    }
                 } else {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,

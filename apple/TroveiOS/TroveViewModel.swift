@@ -362,6 +362,11 @@ final class TroveViewModel: ObservableObject {
         return image
     }
 
+    func textPreview(for file: FileSummary) -> String? {
+        guard let vault else { return nil }
+        return repo.textPreview(vault, for: file)
+    }
+
     func toggleStar(_ file: FileSummary) {
         guard let vault else { return }
         do {

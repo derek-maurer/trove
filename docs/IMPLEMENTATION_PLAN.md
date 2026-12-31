@@ -339,7 +339,7 @@ ERROR     { code, message }
 - App Group container (e.g. `group.<team>.trove`) holds the inbox shared between the extension and the app. The core opens the vault inside the App Group (or moves/link files there); no duplicate stores.
 
 **Share Extension ("Save to Trove")**
-- Activation rules accept images, PDFs, movies, and files (`NSExtensionActivationSupportsFileWithMaxCount`, `…ImageWithMaxCount`, etc.). URL/text sharing can be added later if we decide URLs become files.
+- Activation rules accept images, PDFs, movies, files, plain text, and web URLs (`NSExtensionActivationSupportsFileWithMaxCount`, `…ImageWithMaxCount`, `…SupportsText`, `…SupportsWebURLWithMaxCount`). Implemented: a single shared URL becomes a Markdown link note (`*.md`, auto-tag `link`); other shared text becomes a `*.txt` note (see `core/trove-core/src/share.rs`).
 - Extension UI: compact sheet with file preview, auto-detected category/tags, destination, nearby-device hint, and one primary **Save to Trove** button. No login, no folder maze.
 - The extension **streams** the incoming item into `inbox/<uuid>/` via `NSFileCoordinator`/`FileHandle`; it never loads the whole file into memory. It writes a small JSON marker with original filename, MIME type, and source metadata, then returns.
 - Hashing, classification, ledger append, and sync happen in the containing app on next foreground/ingest. The app should try to ingest promptly after a save (e.g. when the user opens Trove; brief `beginBackgroundTask` finishes in-flight work). The UI must not promise instant background sync on iOS.
@@ -544,7 +544,7 @@ These defaults were reviewed and accepted for the v0.2 build (December 30, 2026)
 1. **Shared Rust core (UniFFI) with 100% native UI** — confirmed; native shells link the core.
 2. **Network scope:** LAN + Apple peer-to-peer between devices; remote sync through the optional self-hosted Hub (HTTPS/WSS). No device-to-device NAT traversal/STUN/TURN and no Trove-operated relay in v1. Wi-Fi Aware and hotspot onboarding remain later options.
 3. **Minimum OS versions:** recommended macOS 26, iOS 26, Android 12+ (target/compile SDK 37). If we need older iPhones/Macs, baseline LAN works back to iOS 18/macOS 15; Wi-Fi Aware stays conditional.
-4. **Share scope for mobile:** files, images, PDFs, audio/video in v1. What about shared URLs and plain text? Recommended: not files in v1; revisit as `.webloc`/Markdown in a later pass.
+4. **Share scope for mobile:** files, images, PDFs, audio/video in v1, plus shared URLs and plain text (implemented: a single URL becomes a Markdown link note, other text a `.txt` note, stored as regular content-addressed files so they sync/preview on every client).
 5. **Cloud backup exclusion:** recommended exclude Trove data from iCloud and Google backups by default. This means losing all devices loses the vault unless the user manually exports; there is no recovery phrase or cloud restore.
 6. **Deletion semantics:** trash hides everywhere immediately; bytes retained ~30 days for undo, then GC. Confirm retention.
 7. **Name clearance:** "Trove" is a common name; check App Store/Play/trademark before public release.

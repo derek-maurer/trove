@@ -568,9 +568,34 @@ final class MacViewModel: ObservableObject {
         return image
     }
 
+    func textPreview(for file: FileSummary) -> String? {
+        guard let vault else { return nil }
+        return repo.textPreview(vault, for: file)
+    }
+
     func shareURL(for file: FileSummary) -> URL? {
         guard let vault else { return nil }
         return repo.shareFileURL(vault, for: file)
+    }
+
+    /// Save whatever text or link is on the pasteboard as a note (links become
+    /// Markdown link notes) so it syncs to the paired phones like any other file.
+    func importClipboardText() {
+        guard let vault else { return }
+        guard let raw = NSPasteboard.general.string(forType: .string),
+              !raw.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            showBanner("Clipboard has no text or link to save")
+            return
+        }
+        do {
+            let summary = try repo.importText(vault, text: raw)
+            refresh()
+            previewCache.removeAll()
+            showBanner("Saved \(summary.name)")
+            if repo.hubUrl() != nil { syncNow() }
+        } catch {
+            showBanner("Import failed: \(error.localizedDescription)")
+        }
     }
 
     func toggleStar(_ file: FileSummary) {
