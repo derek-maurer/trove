@@ -1,0 +1,31 @@
+[package]
+name = "trove-ffi"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "trove_ffi"
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "src/bin/uniffi-bindgen.rs"
+required-features = ["cli"]
+
+[features]
+cli = ["uniffi/cli"]
+
+[dependencies]
+trove-core = { path = "../trove-core" }
+uniffi = { workspace = true, features = ["tokio"] }
+thiserror.workspace = true
+hex.workspace = true
+serde_json.workspace = true
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "fs", "net", "io-util"] }
+tokio-tungstenite = { version = "0.29", features = ["rustls-tls-webpki-roots"] }
+futures-util = "0.3"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+libc = "0.2"
+
+[dev-dependencies]
+tempfile.workspace = true

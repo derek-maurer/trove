@@ -1,0 +1,15 @@
+.git
+target
+build
+node_modules
+data
+design/renders
+design/mockups.html
+design/mockups.css
+docs
+apple
+android
+*.md
+.env
+.env.*
+!.env.example

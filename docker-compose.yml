@@ -1,0 +1,42 @@
+services:
+  hub:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: trove-hub:local
+    restart: unless-stopped
+    environment:
+      TROVE_HUB_PASSWORD: ${TROVE_HUB_PASSWORD:?Set TROVE_HUB_PASSWORD in .env}
+      TROVE_DATA_DIR: /data
+      TROVE_COOKIE_SECURE: ${TROVE_COOKIE_SECURE:-false}
+      TROVE_PUBLIC_URL: ${TROVE_PUBLIC_URL:-}
+    ports:
+      # Bound to localhost by default. Use the optional caddy profile, or your
+      # own reverse proxy / VPN, for remote access.
+      - "127.0.0.1:${TROVE_HUB_PORT:-8080}:8080"
+    volumes:
+      - trove_data:/data
+
+  # Optional TLS reverse proxy: `docker compose --profile tls up -d --build`
+  # Set TROVE_DOMAIN and TROVE_COOKIE_SECURE=true in .env, and point DNS at this host.
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["tls"]
+    restart: unless-stopped
+    depends_on:
+      hub:
+        condition: service_healthy
+    environment:
+      TROVE_DOMAIN: ${TROVE_DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  trove_data:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,6 @@
+<resources>
+    <color name="trove_paper">#F8F2E7</color>
+    <color name="trove_ink">#211C16</color>
+    <color name="trove_amber">#E58A2B</color>
+    <color name="trove_transparent">#00000000</color>
+</resources>

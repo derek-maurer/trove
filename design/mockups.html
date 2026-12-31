@@ -1,0 +1,1154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trove — Design Mockups</title>
+<link rel="icon" type="image/svg+xml" href="app-icon.svg">
+<link rel="stylesheet" href="mockups.css">
+</head>
+<body>
+
+<!-- ───────────────────────── Icon + thumbnail sprite ───────────────────────── -->
+<svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="art-shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#2A1C0E" flood-opacity="0.22"/>
+    </filter>
+    <linearGradient id="g-browser-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E9D9C5"/><stop offset="1" stop-color="#C9B59C"/>
+    </linearGradient>
+    <linearGradient id="g-receipt-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F7E6D1"/><stop offset="1" stop-color="#E6C29B"/>
+    </linearGradient>
+    <linearGradient id="g-chat-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#DFEBE1"/><stop offset="1" stop-color="#B5D1C0"/>
+    </linearGradient>
+    <linearGradient id="g-dash-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2F3A42"/><stop offset="1" stop-color="#172027"/>
+    </linearGradient>
+    <linearGradient id="g-coast-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F3B77B"/><stop offset="0.6" stop-color="#F8D7AE"/><stop offset="1" stop-color="#FCEBD2"/>
+    </linearGradient>
+    <linearGradient id="g-coast-sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5A9A96"/><stop offset="1" stop-color="#2B5C60"/>
+    </linearGradient>
+    <linearGradient id="g-plant-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2E5B45"/><stop offset="1" stop-color="#183528"/>
+    </linearGradient>
+    <linearGradient id="g-audio-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3A2B20"/><stop offset="1" stop-color="#1C1511"/>
+    </linearGradient>
+    <linearGradient id="g-video-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2C5D68"/><stop offset="0.55" stop-color="#D48C60"/><stop offset="1" stop-color="#3A2A28"/>
+    </linearGradient>
+    <linearGradient id="g-code-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#24201B"/><stop offset="1" stop-color="#15120F"/>
+    </linearGradient>
+  </defs>
+
+  <!-- UI icons -->
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01" stroke-width="2.6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2.8 2.85 5.78 6.38.93-4.62 4.5 1.09 6.36L12 17.37l-5.7 3 1.09-6.36-4.62-4.5 6.38-.93z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 1.9"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8M8 9h2"/></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="19" height="19" rx="3"/><path d="M7 2.5v19M17 2.5v19M2.5 12h19M2.5 7h4.5M2.5 17h4.5M17 17h4.5M17 7h4.5"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24"><path d="M21 8v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8"/><rect x="2" y="3" width="20" height="5" rx="1.2"/><path d="M10 12h4"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><path d="M7 7h.01" stroke-width="2.8"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2.5"/><path d="M8 21h8M12 17v4"/></symbol>
+  <symbol id="i-laptop" viewBox="0 0 24 24"><path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9"/><path d="M2.3 16h19.4l1 2.2a1 1 0 0 1-.9 1.4H2.2a1 1 0 0 1-.9-1.4z"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></symbol>
+  <symbol id="i-devices" viewBox="0 0 24 24"><rect x="2" y="4" width="14" height="10" rx="2"/><path d="M6 18h6M9 14v4"/><rect x="15" y="9" width="7" height="12" rx="1.8" fill="var(--paper, #f6f1e7)"/><path d="M18 18h1"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/><rect x="3" y="14" width="7" height="7" rx="1.2"/><path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M17.5 20H21M20.5 17.5v3"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M8 11H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-2"/></symbol>
+  <symbol id="i-ellipsis" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m20 6-11 11-5-5"/></symbol>
+  <symbol id="i-cloud-off" viewBox="0 0 24 24"><path d="M22.6 17A5 5 0 0 0 18 10h-1.3a8 8 0 0 0-7-6M5 5a8 8 0 0 0 4 15h9a5 5 0 0 0 1.7-.3"/><path d="M2 2l20 20"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="11" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3 1.7 4.6L18 9.3l-4.3 1.7L12 15.6l-1.7-4.6L6 9.3l4.3-1.7z" fill="currentColor" stroke="none"/><path d="m19 14 .8 2.2L22 17l-2.2.8L19 20l-.8-2.2L16 17l2.2-.8z" fill="currentColor" stroke="none"/><path d="m5 15 .6 1.6L7 17l-1.4.6L5 19l-.6-1.4L3 17l1.4-.4z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-7a2 2 0 0 0-1.8-1H7.3a2 2 0 0 0-1.8 1z"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2.5 9a15 15 0 0 1 19 0M5.8 12.6a10 10 0 0 1 12.4 0M9.2 16.2a5 5 0 0 1 5.6 0M12 20h.01" stroke-width="2.1"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24"><path d="M21 3v6h-6M3 21v-6h6"/><path d="M20 9A9 9 0 0 0 5.2 5.2L3 9M4 15a9 9 0 0 0 14.8 3.8L21 15"/></symbol>
+  <symbol id="i-grip" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></g></symbol>
+  <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.8-.8L3 21l1.9-4.8A8.2 8.2 0 0 1 4 11.5a8.4 8.4 0 0 1 9-8.4 8.4 8.4 0 0 1 8 8.4z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="m3.5 7 8.5 6 8.5-6"/></symbol>
+  <symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8" rx="1"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/></symbol>
+
+  <!-- File thumbnails -->
+
+  <!-- Screenshot: browser / design workspace -->
+  <symbol id="art-browser" viewBox="0 0 200 126">
+    <rect width="200" height="126" fill="url(#g-browser-bg)"/>
+    <circle cx="32" cy="100" r="38" fill="#F2C58C" opacity="0.5"/>
+    <g filter="url(#art-shadow)">
+      <rect x="15" y="14" width="170" height="102" rx="7" fill="#FFFDF8"/>
+      <path d="M15 21a7 7 0 0 1 7-7h156a7 7 0 0 1 7 7v8H15z" fill="#F0E8DC"/>
+      <circle cx="24" cy="21.5" r="2" fill="#F0A04B"/><circle cx="31" cy="21.5" r="2" fill="#DCCEB8"/><circle cx="38" cy="21.5" r="2" fill="#DCCEB8"/>
+      <rect x="22" y="35" width="28" height="74" rx="4" fill="#F4EBDD"/>
+      <rect x="27" y="42" width="18" height="4" rx="2" fill="#D1BFA8"/><rect x="27" y="51" width="14" height="4" rx="2" fill="#E4D7C5"/><rect x="27" y="59" width="17" height="4" rx="2" fill="#E4D7C5"/><rect x="27" y="67" width="12" height="4" rx="2" fill="#E4D7C5"/>
+      <rect x="57" y="35" width="68" height="44" rx="5" fill="#F7D9B4"/>
+      <circle cx="77" cy="55" r="9" fill="#E58A2B"/><rect x="91" y="47" width="26" height="5" rx="2.5" fill="#6A4A28"/><rect x="91" y="57" width="19" height="4" rx="2" fill="#A27B4F"/>
+      <rect x="57" y="84" width="68" height="25" rx="5" fill="#F3EADF"/>
+      <rect x="64" y="93" width="24" height="4" rx="2" fill="#D5C4AD"/><rect x="64" y="100" width="36" height="3" rx="1.5" fill="#E3D7C5"/>
+      <rect x="131" y="35" width="47" height="74" rx="5" fill="#F7EFE3"/>
+      <rect x="137" y="42" width="26" height="4" rx="2" fill="#CDBBA2"/>
+      <rect x="137" y="52" width="35" height="9" rx="3" fill="#3E7A5A"/>
+      <rect x="137" y="65" width="28" height="4" rx="2" fill="#E0D2BF"/><rect x="137" y="74" width="33" height="4" rx="2" fill="#E0D2BF"/>
+      <rect x="137" y="90" width="35" height="12" rx="4" fill="#F2C382"/>
+    </g>
+  </symbol>
+
+  <!-- Screenshot: receipt -->
+  <symbol id="art-receipt" viewBox="0 0 200 126">
+    <rect width="200" height="126" fill="url(#g-receipt-bg)"/>
+    <circle cx="166" cy="24" r="30" fill="#FFF2DF" opacity="0.55"/>
+    <circle cx="26" cy="108" r="34" fill="#E8A45C" opacity="0.35"/>
+    <g filter="url(#art-shadow)">
+      <path d="M61 12h78a3 3 0 0 1 3 3v100l-7-4-7 4-7-4-7 4-7-4-7 4-7-4-7 4-7-4-7 4-7-4-7 4V15a3 3 0 0 1 3-3z" fill="#FFFDF8" transform="translate(0 -4)"/>
+      <circle cx="100" cy="31" r="11" fill="#F9E2C4"/><path d="M95.5 31.5l3 3 6-6.5" fill="none" stroke="#B86412" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="82" y="50" width="36" height="5" rx="2.5" fill="#3A2E21"/>
+      <rect x="77" y="61" width="46" height="3.5" rx="1.75" fill="#D8C7B2"/>
+      <rect x="74" y="71" width="29" height="4" rx="2" fill="#CDBBA4"/><rect x="108" y="71" width="18" height="4" rx="2" fill="#B9A288"/>
+      <rect x="74" y="80" width="24" height="4" rx="2" fill="#CDBBA4"/><rect x="113" y="80" width="13" height="4" rx="2" fill="#B9A288"/>
+      <rect x="74" y="89" width="31" height="4" rx="2" fill="#CDBBA4"/><rect x="110" y="89" width="16" height="4" rx="2" fill="#B9A288"/>
+      <rect x="74" y="100" width="52" height="1.2" fill="#E5D6C3"/>
+      <rect x="74" y="106" width="21" height="6" rx="3" fill="#3A2E21"/><rect x="105" y="106" width="21" height="6" rx="3" fill="#E58A2B"/>
+    </g>
+  </symbol>
+
+  <!-- Screenshot: messages -->
+  <symbol id="art-chat" viewBox="0 0 200 126">
+    <rect width="200" height="126" fill="url(#g-chat-bg)"/>
+    <circle cx="36" cy="28" r="38" fill="#F4FBF5" opacity="0.35"/>
+    <circle cx="172" cy="104" r="42" fill="#9BBBAA" opacity="0.35"/>
+    <g filter="url(#art-shadow)">
+      <rect x="43" y="8" width="114" height="118" rx="14" fill="#FFFDF8"/>
+      <circle cx="57" cy="24" r="7" fill="#E8D8C2"/><rect x="69" y="20" width="34" height="5" rx="2.5" fill="#4B4032"/><rect x="69" y="28" width="22" height="3" rx="1.5" fill="#CDBBA4"/>
+      <rect x="53" y="41" width="62" height="14" rx="7" fill="#EFE7DC"/><rect x="59" y="46" width="42" height="3.5" rx="1.75" fill="#C7B59D"/>
+      <rect x="85" y="60" width="60" height="14" rx="7" fill="#F4C487"/><rect x="92" y="65" width="42" height="3.5" rx="1.75" fill="#8D5A25"/>
+      <rect x="53" y="79" width="48" height="14" rx="7" fill="#EFE7DC"/><rect x="59" y="84" width="31" height="3.5" rx="1.75" fill="#C7B59D"/>
+      <rect x="53" y="99" width="60" height="14" rx="7" fill="#EFE7DC"/><rect x="59" y="104" width="39" height="3.5" rx="1.75" fill="#C7B59D"/>
+    </g>
+  </symbol>
+
+  <!-- Screenshot: analytics dashboard -->
+  <symbol id="art-dashboard" viewBox="0 0 200 126">
+    <rect width="200" height="126" fill="url(#g-dash-bg)"/>
+    <circle cx="170" cy="16" r="48" fill="#E58A2B" opacity="0.22"/>
+    <g filter="url(#art-shadow)">
+      <rect x="16" y="15" width="168" height="99" rx="8" fill="#FFFDF8"/>
+      <rect x="25" y="24" width="34" height="5" rx="2.5" fill="#3B3126"/><rect x="25" y="33" width="22" height="3" rx="1.5" fill="#D3C2AC"/>
+      <rect x="25" y="45" width="58" height="58" rx="6" fill="#F5ECDF"/>
+      <rect x="32" y="81" width="8" height="15" rx="2.5" fill="#E7D2B4"/><rect x="43" y="70" width="8" height="26" rx="2.5" fill="#E58A2B"/><rect x="54" y="76" width="8" height="20" rx="2.5" fill="#E7D2B4"/><rect x="65" y="62" width="8" height="34" rx="2.5" fill="#3E7A5A"/>
+      <rect x="91" y="45" width="86" height="58" rx="6" fill="#F5ECDF"/>
+      <path d="M99 86 C110 82 114 68 127 72 C139 76 144 58 158 62 C164 64 168 60 172 56" fill="none" stroke="#E58A2B" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="127" cy="72" r="3.2" fill="#FFFDF8" stroke="#E58A2B" stroke-width="2.2"/><circle cx="158" cy="62" r="3.2" fill="#FFFDF8" stroke="#E58A2B" stroke-width="2.2"/>
+      <rect x="99" y="53" width="31" height="4" rx="2" fill="#CDBBA4"/><rect x="99" y="92" width="58" height="3" rx="1.5" fill="#E0D3C0"/>
+    </g>
+  </symbol>
+
+  <!-- Photo: coast -->
+  <symbol id="art-coast" viewBox="0 0 200 126">
+    <rect width="200" height="126" fill="url(#g-coast-sky)"/>
+    <circle cx="150" cy="34" r="13" fill="#FFF2CF" opacity="0.95"/>
+    <path d="M0 77 32 52 58 72 84 56 112 76Z" fill="#C78D63" opacity="0.72"/>
+    <rect y="73" width="200" height="53" fill="url(#g-coast-sea)"/>
+    <path d="M0 95c30-8 58 8 94-1 36-9 68 7 106-4v36H0Z" fill="#2E5A52"/>
+    <path d="M0 108c34-7 66 8 108 0 34-6 62 4 92-2v20H0Z" fill="#21453F"/>
+    <path d="M92 92h22l-4 7H96Z" fill="#F8EBD6"/><path d="M103 64v26" stroke="#F8EBD6" stroke-width="1.6"/><path d="M104 66l12 19h-12z" fill="#FFF6E4"/>
+    <path d="M34 87h22M70 99h15M138 100h22" stroke="#F7D7AC" stroke-width="1.3" stroke-linecap="round" opacity="0.4"/>
+  </symbol>
+
+  <!-- Photo: plant -->
+  <symbol id="art-plant" viewBox="0 0 200 126">
+    <rect width="200" height="126" fill="url(#g-plant-bg)"/>
+    <ellipse cx="52" cy="102" rx="74" ry="32" fill="#3F7F5C" opacity="0.55" transform="rotate(-24 52 102)"/>
+    <ellipse cx="140" cy="94" rx="68" ry="30" fill="#6CA37F" opacity="0.55" transform="rotate(26 140 94)"/>
+    <path d="M0 126 C28 70 60 48 92 40 C88 84 58 112 18 126Z" fill="#5B9470"/>
+    <path d="M92 40C62 64 38 92 20 122" fill="none" stroke="#A9C9AC" stroke-width="1.4" opacity="0.65"/>
+    <path d="M200 126 C176 72 146 50 112 44 C116 86 144 114 180 126Z" fill="#2F6B50"/>
+    <path d="M112 44C142 66 166 94 180 122" fill="none" stroke="#8FB996" stroke-width="1.4" opacity="0.6"/>
+    <path d="M100 126 C96 86 112 58 138 30 C148 66 132 104 108 126Z" fill="#7DB08A"/>
+    <path d="M136 32C122 62 110 92 106 124" fill="none" stroke="#D7E6D2" stroke-width="1.3" opacity="0.65"/>
+    <circle cx="42" cy="34" r="22" fill="#F5D9A9" opacity="0.16"/>
+  </symbol>
+
+  <!-- PDF -->
+  <symbol id="art-pdf" viewBox="0 0 200 126">
+    <rect width="200" height="126" fill="#EAE0D1"/>
+    <circle cx="166" cy="106" r="42" fill="#E58A2B" opacity="0.16"/>
+    <g filter="url(#art-shadow)">
+      <rect x="53" y="9" width="94" height="112" rx="4" fill="#FFFDF8"/>
+      <rect x="53" y="9" width="94" height="7" rx="3" fill="#E58A2B"/>
+      <text x="64" y="49" font-family="-apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif" font-size="25" font-weight="700" fill="#211C16" letter-spacing="-1">Q1</text>
+      <rect x="64" y="58" width="50" height="4" rx="2" fill="#B86412"/>
+      <rect x="64" y="70" width="70" height="4" rx="2" fill="#D8C8B3"/>
+      <rect x="64" y="79" width="62" height="4" rx="2" fill="#E2D5C4"/>
+      <rect x="64" y="88" width="67" height="4" rx="2" fill="#E2D5C4"/>
+      <rect x="64" y="97" width="42" height="4" rx="2" fill="#E2D5C4"/>
+      <rect x="118" y="100" width="18" height="12" rx="3" fill="#F7DFC2"/>
+    </g>
+  </symbol>
+
+  <!-- Document -->
+  <symbol id="art-doc" viewBox="0 0 200 126">
+    <rect width="200" height="126" fill="#DFE8F1"/>
+    <circle cx="26" cy="20" r="40" fill="#F7FBFF" opacity="0.5"/>
+    <g filter="url(#art-shadow)">
+      <rect x="47" y="9" width="106" height="112" rx="4" fill="#FFFDF8"/>
+      <rect x="58" y="21" width="40" height="6" rx="3" fill="#3E6FB0"/>
+      <rect x="58" y="33" width="72" height="3.5" rx="1.75" fill="#D5DDE8"/>
+      <rect x="58" y="45" width="84" height="26" rx="4" fill="#EDF3F9"/>
+      <rect x="65" y="58" width="8" height="8" rx="2" fill="#3E6FB0"/><rect x="77" y="52" width="8" height="14" rx="2" fill="#8FB0D6"/><rect x="89" y="55" width="8" height="11" rx="2" fill="#C3D4E8"/><rect x="101" y="49" width="8" height="17" rx="2" fill="#3E6FB0"/>
+      <rect x="58" y="80" width="80" height="3.5" rx="1.75" fill="#D5DDE8"/>
+      <rect x="58" y="89" width="69" height="3.5" rx="1.75" fill="#E1E7EE"/>
+      <rect x="58" y="98" width="74" height="3.5" rx="1.75" fill="#E1E7EE"/>
+    </g>
+  </symbol>
+
+  <!-- Audio -->
+  <symbol id="art-audio" viewBox="0 0 200 126">
+    <rect width="200" height="126" fill="url(#g-audio-bg)"/>
+    <circle cx="160" cy="24" r="52" fill="#E58A2B" opacity="0.2"/>
+    <circle cx="30" cy="110" r="48" fill="#6E5BB8" opacity="0.16"/>
+    <g fill="#F3C181">
+      <rect x="20" y="61" width="4" height="14" rx="2"/><rect x="28" y="54" width="4" height="28" rx="2"/><rect x="36" y="64" width="4" height="10" rx="2"/><rect x="44" y="46" width="4" height="44" rx="2"/><rect x="52" y="58" width="4" height="22" rx="2"/><rect x="60" y="50" width="4" height="38" rx="2"/><rect x="68" y="62" width="4" height="16" rx="2"/>
+      <rect x="128" y="62" width="4" height="16" rx="2"/><rect x="136" y="50" width="4" height="38" rx="2"/><rect x="144" y="58" width="4" height="22" rx="2"/><rect x="152" y="46" width="4" height="44" rx="2"/><rect x="160" y="64" width="4" height="10" rx="2"/><rect x="168" y="54" width="4" height="28" rx="2"/><rect x="176" y="61" width="4" height="14" rx="2"/>
+    </g>
+    <g fill="#FBF1E2" opacity="0.9">
+      <rect x="76" y="56" width="4" height="28" rx="2"/><rect x="84" y="50" width="4" height="40" rx="2"/><rect x="92" y="58" width="4" height="24" rx="2"/><rect x="100" y="48" width="4" height="44" rx="2"/><rect x="108" y="56" width="4" height="28" rx="2"/><rect x="116" y="52" width="4" height="36" rx="2"/>
+    </g>
+    <circle cx="100" cy="42" r="15" fill="#E58A2B"/><path d="M95 34.5v15l12-7.5z" fill="#211C16"/>
+  </symbol>
+
+  <!-- Video -->
+  <symbol id="art-video" viewBox="0 0 200 126">
+    <rect width="200" height="126" fill="url(#g-video-bg)"/>
+    <circle cx="146" cy="52" r="21" fill="#F5D5A8" opacity="0.9"/>
+    <path d="M0 92 42 68 82 88 126 62 168 88 200 76v50H0Z" fill="#2D3A3C" opacity="0.72"/>
+    <path d="M0 106c40-12 70 4 108-6 32-8 64 2 92-6v32H0Z" fill="#1F2A2C"/>
+    <rect x="0" y="112" width="200" height="14" fill="#1A1411" opacity="0.6"/>
+    <rect x="14" y="118" width="172" height="2.5" rx="1.25" fill="#FFF3E0" opacity="0.35"/>
+    <rect x="14" y="118" width="64" height="2.5" rx="1.25" fill="#F2A544"/>
+    <circle cx="100" cy="64" r="21" fill="rgba(20,15,10,0.55)" stroke="rgba(255,246,232,0.85)" stroke-width="1.6"/>
+    <path d="M94 54v20l17-10z" fill="#FFF8EC"/>
+  </symbol>
+
+  <!-- Archive -->
+  <symbol id="art-zip" viewBox="0 0 200 126">
+    <rect width="200" height="126" fill="#F2E3CA"/>
+    <circle cx="164" cy="24" r="40" fill="#FFF6E6" opacity="0.55"/>
+    <circle cx="30" cy="108" r="42" fill="#E5B77D" opacity="0.3"/>
+    <g filter="url(#art-shadow)">
+      <rect x="44" y="24" width="96" height="86" rx="10" fill="#E9D3B4" transform="rotate(-7 92 67)"/>
+      <rect x="60" y="20" width="96" height="90" rx="10" fill="#F8E9D2" transform="rotate(5 108 65)"/>
+      <rect x="48" y="28" width="104" height="84" rx="13" fill="#3A2E23"/>
+      <rect x="48" y="28" width="104" height="22" rx="11" fill="#4A3B2C"/>
+      <rect x="93" y="30" width="14" height="80" fill="#F3C78F"/>
+      <rect x="93" y="34" width="14" height="7" fill="#3A2E23"/><rect x="93" y="48" width="14" height="7" fill="#3A2E23"/><rect x="93" y="62" width="14" height="7" fill="#3A2E23"/><rect x="93" y="76" width="14" height="7" fill="#3A2E23"/><rect x="93" y="90" width="14" height="7" fill="#3A2E23"/>
+      <rect x="89" y="96" width="22" height="15" rx="4" fill="#E58A2B"/><circle cx="100" cy="103.5" r="3" fill="#3A2E23"/>
+    </g>
+  </symbol>
+
+  <!-- Markdown / code note -->
+  <symbol id="art-code" viewBox="0 0 200 126">
+    <rect width="200" height="126" fill="url(#g-code-bg)"/>
+    <circle cx="174" cy="108" r="44" fill="#E58A2B" opacity="0.16"/>
+    <circle cx="17" cy="17" r="3" fill="#D26A55"/><circle cx="28" cy="17" r="3" fill="#D9A441"/><circle cx="39" cy="17" r="3" fill="#6BA36E"/>
+    <rect x="17" y="30" width="34" height="5" rx="2.5" fill="#F2A544"/>
+    <rect x="56" y="30" width="74" height="5" rx="2.5" fill="#EFE3D0" opacity="0.85"/>
+    <rect x="30" y="43" width="62" height="4.5" rx="2.25" fill="#9CC5A6"/>
+    <rect x="30" y="55" width="118" height="4.5" rx="2.25" fill="#EFE3D0" opacity="0.52"/>
+    <rect x="30" y="67" width="86" height="4.5" rx="2.25" fill="#E5B579"/>
+    <rect x="30" y="79" width="102" height="4.5" rx="2.25" fill="#EFE3D0" opacity="0.42"/>
+    <rect x="30" y="91" width="50" height="4.5" rx="2.25" fill="#9CC5A6"/>
+    <rect x="46" y="103" width="92" height="4.5" rx="2.25" fill="#EFE3D0" opacity="0.36"/>
+  </symbol>
+</svg>
+
+<main class="board">
+
+  <!-- ───────────────────────────── Hero ───────────────────────────── -->
+  <header class="hero">
+    <div>
+      <div class="brandline">
+        <img src="app-icon.svg" alt="Trove app icon">
+        <span class="word">Trove</span>
+        <span class="slash">/</span>
+        <span class="kicker">Design mockups · v0.1</span>
+      </div>
+      <h1>One trove. Every device.<br><em>No cloud.</em></h1>
+      <p class="lede">Native apps for macOS, iOS, and Android that share files directly, keep a signed ledger of everything added or changed, and organize it all on-device. These are the first UI explorations for the plan in <b>docs/IMPLEMENTATION_PLAN.md</b>.</p>
+    </div>
+    <aside class="hero-meta">
+      <div class="row"><span class="k">Product</span><span class="v">Trove</span></div>
+      <div class="row"><span class="k">Platforms</span><span class="v">macOS · iOS · Android</span></div>
+      <div class="row"><span class="k">UI stacks</span><span class="v">SwiftUI / AppKit · Compose</span></div>
+      <div class="row"><span class="k">Direction</span><span class="v">“Ledger Warm”</span></div>
+      <div class="row"><span class="k">Date</span><span class="v">Dec 30, 2026</span></div>
+      <div class="stamp"><i></i> DRAFT · NATIVE UI · NO CLOUD</div>
+    </aside>
+  </header>
+
+  <section class="principles">
+    <article class="principle">
+      <span class="p-ico"><svg class="ic"><use href="#i-cloud-off"/></svg></span>
+      <h3>No cloud, by construction</h3>
+      <p>No accounts, no Trove servers, no analytics. Devices sync only with paired peers over local connections; the vault is excluded from device cloud backups.</p>
+    </article>
+    <article class="principle">
+      <span class="p-ico"><svg class="ic"><use href="#i-inbox"/></svg></span>
+      <h3>The ledger is the truth</h3>
+      <p>Files are content-addressed blobs. Names, tags, categories, stars, and deletes are signed ledger entries that converge on every device.</p>
+    </article>
+    <article class="principle">
+      <span class="p-ico"><svg class="ic"><use href="#i-sparkles"/></svg></span>
+      <h3>Save first, organize later</h3>
+      <p>One tap in the share sheet, or a drop on the Mac. On-device rules file screenshots, photos, documents, media, and archives automatically.</p>
+    </article>
+    <article class="principle">
+      <span class="p-ico"><svg class="ic"><use href="#i-grip"/></svg></span>
+      <h3>Drag is export</h3>
+      <p>The menu bar popover is a shelf of recent files. Drag any row straight into OpenCode, Finder, Mail, or any app that accepts a file.</p>
+    </article>
+  </section>
+
+  <!-- ───────────────────────────── macOS ───────────────────────────── -->
+  <section class="section" id="macos">
+    <div class="section-head">
+      <div>
+        <div class="left"><span class="num">01</span><h2>macOS</h2></div>
+        <p class="desc">A full library window for browsing and managing the vault, plus a menu bar popover that stays one click away and acts as a drag source. One process, one local engine, two surfaces.</p>
+      </div>
+      <div class="stack">
+        <span class="pill dark">SwiftUI + AppKit</span>
+        <span class="pill">NSFilePromiseProvider</span>
+        <span class="pill">App Sandbox</span>
+      </div>
+    </div>
+
+    <div class="mac-row">
+      <!-- Mac full window -->
+      <figure class="artboard" id="mac-library">
+        <div class="art-label"><span class="dot"></span><b>Full app</b><span>— Screenshots smart collection</span><span class="spacer"></span><span class="spec">1184 × 764</span></div>
+        <div class="mac-window">
+          <div class="mac-titlebar">
+            <div class="traffic"><i></i><i></i><i></i></div>
+            <div class="tb-btn"><svg class="ic"><use href="#i-sliders"/></svg></div>
+            <div class="tb-search">
+              <svg class="ic"><use href="#i-search"/></svg>
+              <span>Search Trove</span>
+              <span class="keys"><kbd>⌘</kbd><kbd>K</kbd></span>
+            </div>
+            <div class="tb-right">
+              <div class="sync-chip"><span class="ring"></span>Syncing 1 file<span class="pct">68%</span></div>
+              <div class="add-btn"><svg class="ic"><use href="#i-plus"/></svg></div>
+              <div class="avatar">T</div>
+            </div>
+          </div>
+
+          <div class="mac-body">
+            <!-- Sidebar -->
+            <aside class="mac-sidebar">
+              <div class="sb-label">Library</div>
+              <div class="sb-item"><svg class="ic"><use href="#i-folder"/></svg>All Files<span class="count">128</span></div>
+              <div class="sb-item"><svg class="ic"><use href="#i-clock"/></svg>Recents<span class="count">12</span></div>
+              <div class="sb-item"><svg class="ic"><use href="#i-star"/></svg>Starred<span class="count">9</span></div>
+              <div class="sb-item"><svg class="ic"><use href="#i-trash"/></svg>Trash<span class="count">3</span></div>
+
+              <div class="sb-label">Smart collections</div>
+              <div class="sb-item active"><svg class="ic"><use href="#i-monitor"/></svg>Screenshots<span class="count">24</span></div>
+              <div class="sb-item"><svg class="ic"><use href="#i-image"/></svg>Photos<span class="count">31</span></div>
+              <div class="sb-item"><svg class="ic"><use href="#i-file"/></svg>Documents<span class="count">18</span></div>
+              <div class="sb-item"><svg class="ic"><use href="#i-film"/></svg>Media<span class="count">12</span></div>
+              <div class="sb-item"><svg class="ic"><use href="#i-archive"/></svg>Archives<span class="count">6</span></div>
+
+              <div class="sb-label">Tags</div>
+              <div class="sb-item"><span class="tag-dot" style="background:#b8555b"></span>receipt<span class="count">7</span></div>
+              <div class="sb-item"><span class="tag-dot" style="background:#3e6fb0"></span>work<span class="count">15</span></div>
+              <div class="sb-item"><span class="tag-dot" style="background:#6e5bb8"></span>design<span class="count">11</span></div>
+              <div class="sb-item"><span class="tag-dot" style="background:#3e7a5a"></span>ideas<span class="count">5</span></div>
+
+              <div class="sb-label">Devices</div>
+              <div class="sb-item"><svg class="ic"><use href="#i-laptop"/></svg>My MacBook<span class="dev-dot"></span></div>
+              <div class="sb-item"><svg class="ic"><use href="#i-phone"/></svg>My iPhone<span class="dev-dot"></span></div>
+              <div class="sb-item"><svg class="ic"><use href="#i-phone"/></svg>My Pixel<span class="dev-dot sync"></span></div>
+
+              <div class="sb-foot">
+                <div class="row"><span class="dot"></span>3 devices paired</div>
+                <div class="bar"><i></i></div>
+                <small>1 file on its way to My Pixel · 68%</small>
+              </div>
+            </aside>
+
+            <!-- Main -->
+            <main class="mac-main">
+              <div class="main-head">
+                <div>
+                  <div class="eyebrow">Smart collection</div>
+                  <h2>Screenshots <span>24</span></h2>
+                  <p>Auto-filed from your Mac, iPhone, and Pixel · 148 MB on this Mac</p>
+                </div>
+                <div class="main-tools">
+                  <div class="tool-btn">Newest first <svg class="ic"><use href="#i-chevron-down"/></svg></div>
+                  <div class="seg">
+                    <span class="on"><svg class="ic"><use href="#i-grid"/></svg></span>
+                    <span><svg class="ic"><use href="#i-list"/></svg></span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="file-grid">
+                <div class="file-card selected">
+                  <div class="thumb"><svg class="art" viewBox="0 0 200 126" preserveAspectRatio="xMidYMid slice"><use href="#art-browser"/></svg><span class="tag-float amber"><svg class="ic xs"><use href="#i-sparkles"/></svg>design</span></div>
+                  <div class="fc-name">Screenshot 2026-12-30 at 10.42.18.png</div>
+                  <div class="fc-meta">Today, 10:42 <span class="sep">·</span> This Mac</div>
+                  <div class="fc-tags"><span class="tag amber">screenshot</span><span class="tag violet">design</span><span class="tag blue">work</span></div>
+                </div>
+                <div class="file-card">
+                  <div class="thumb"><svg class="art" viewBox="0 0 200 126" preserveAspectRatio="xMidYMid slice"><use href="#art-receipt"/></svg><span class="tag-float">receipt</span></div>
+                  <div class="fc-name">Screenshot 2026-12-29 at 16.08.02.png</div>
+                  <div class="fc-meta">Yesterday <span class="sep">·</span> My iPhone</div>
+                  <div class="fc-tags"><span class="tag amber">screenshot</span><span class="tag rose">receipt</span></div>
+                </div>
+                <div class="file-card">
+                  <div class="thumb"><svg class="art" viewBox="0 0 200 126" preserveAspectRatio="xMidYMid slice"><use href="#art-chat"/></svg><span class="tag-float">travel</span></div>
+                  <div class="fc-name">Screenshot 2026-12-28 at 09.15.44.png</div>
+                  <div class="fc-meta">Dec 28 <span class="sep">·</span> My Pixel</div>
+                  <div class="fc-tags"><span class="tag amber">screenshot</span><span class="tag green">travel</span></div>
+                </div>
+                <div class="file-card">
+                  <div class="thumb"><svg class="art" viewBox="0 0 200 126" preserveAspectRatio="xMidYMid slice"><use href="#art-dashboard"/></svg><span class="tag-float dark">work</span></div>
+                  <div class="fc-name">Screenshot 2026-12-27 at 21.03.11.png</div>
+                  <div class="fc-meta">Dec 27 <span class="sep">·</span> This Mac</div>
+                  <div class="fc-tags"><span class="tag amber">screenshot</span><span class="tag blue">work</span></div>
+                </div>
+                <div class="file-card">
+                  <div class="thumb"><svg class="art" viewBox="0 0 200 126" preserveAspectRatio="xMidYMid slice"><use href="#art-browser"/></svg><span class="tag-float">design</span></div>
+                  <div class="fc-name">Screenshot 2026-12-26 at 14.20.09.png</div>
+                  <div class="fc-meta">Dec 26 <span class="sep">·</span> My iPhone</div>
+                  <div class="fc-tags"><span class="tag amber">screenshot</span><span class="tag violet">design</span></div>
+                </div>
+                <div class="file-card">
+                  <div class="thumb"><svg class="art" viewBox="0 0 200 126" preserveAspectRatio="xMidYMid slice"><use href="#art-receipt"/></svg><span class="tag-float">receipt</span></div>
+                  <div class="fc-name">Screenshot 2026-12-22 at 11.31.56.png</div>
+                  <div class="fc-meta">Dec 22 <span class="sep">·</span> My Pixel</div>
+                  <div class="fc-tags"><span class="tag amber">screenshot</span><span class="tag rose">receipt</span></div>
+                </div>
+              </div>
+
+              <div class="main-foot">
+                <span class="legend"><i></i> All metadata is on this Mac — bytes arrive on demand</span>
+                <span class="ledger">LEDGER · 481 OPS · SIGNED</span>
+              </div>
+            </main>
+
+            <!-- Inspector -->
+            <aside class="mac-inspector">
+              <div class="thumb insp-preview"><svg class="art" viewBox="0 0 200 126" preserveAspectRatio="xMidYMid slice"><use href="#art-browser"/></svg><span class="tag-float amber"><svg class="ic xs"><use href="#i-sparkles"/></svg>Screenshot · auto</span></div>
+              <div class="insp-name">Screenshot 2026-12-30 at 10.42.18.png</div>
+              <div class="insp-sub">PNG image · 2.4 MB</div>
+              <div class="insp-tags">
+                <span class="tag amber"><svg class="ic"><use href="#i-sparkles"/></svg>screenshot</span>
+                <span class="tag violet">design</span>
+                <span class="tag add">+ Add tag</span>
+              </div>
+              <div class="insp-divider"></div>
+              <div class="insp-rows">
+                <div class="insp-row"><span class="k">Captured</span><span class="v">Dec 30, 2026 · 10:42</span></div>
+                <div class="insp-row"><span class="k">Added</span><span class="v">2 minutes ago</span></div>
+                <div class="insp-row"><span class="k">From</span><span class="v">My MacBook</span></div>
+                <div class="insp-row"><span class="k">Ledger</span><span class="v">op #481 · signed</span></div>
+                <div class="insp-row"><span class="k">Fingerprint</span><span class="v mono">4f9c…a1e2</span></div>
+              </div>
+              <div class="insp-divider"></div>
+              <div class="avail-head"><h4>Availability</h4><span>2 of 3 devices</span></div>
+              <div class="dev-row">
+                <span class="d-ico"><svg class="ic"><use href="#i-laptop"/></svg></span>
+                <span><span class="d-name">My MacBook</span><span class="d-sub">This Mac</span></span>
+                <span class="d-state"><svg class="ic"><use href="#i-check"/></svg></span>
+              </div>
+              <div class="dev-row">
+                <span class="d-ico"><svg class="ic"><use href="#i-phone"/></svg></span>
+                <span><span class="d-name">My iPhone</span><span class="d-sub">Nearby</span></span>
+                <span class="d-state"><svg class="ic"><use href="#i-check"/></svg></span>
+              </div>
+              <div class="dev-row syncing">
+                <span class="d-ico"><svg class="ic"><use href="#i-phone"/></svg></span>
+                <span style="min-width:0;flex:1"><span class="d-name">My Pixel</span><span class="d-sub">Receiving · 68%</span></span>
+                <span class="d-state">68%</span>
+              </div>
+              <div class="dev-row syncing" style="height:10px;padding:0;margin-top:-5px"><span class="d-progress"><i></i></span></div>
+              <div class="insp-actions">
+                <button class="btn grow"><svg class="ic"><use href="#i-download"/></svg>Export</button>
+                <button class="btn primary grow"><svg class="ic"><use href="#i-share"/></svg>Share…</button>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </figure>
+
+      <!-- Menu bar popover -->
+      <figure class="artboard" id="mac-menubar">
+        <div class="art-label"><span class="dot"></span><b>Menu bar</b><span>— recents &amp; drag-out</span><span class="spacer"></span><span class="spec">360 × 552</span></div>
+        <div class="menubar-strip">
+          <div class="mb-left">
+            <span class="mb-status"><img src="app-icon.svg" alt=""></span>
+          </div>
+          <span class="mb-time">Wed Dec 30&nbsp;&nbsp;&nbsp;10:42</span>
+        </div>
+        <div class="mb-arrow"></div>
+        <div class="mb-popover">
+          <div class="mb-head">
+            <div>
+              <h3>Recents</h3>
+              <div class="sub"><i></i>3 devices paired · synced 1 min ago</div>
+            </div>
+            <div class="mb-open"><svg class="ic"><use href="#i-arrow-up-right"/></svg></div>
+          </div>
+
+          <div class="mb-section"><span>Recent files</span></div>
+
+          <div class="mb-list">
+            <div class="mb-row dragging">
+              <div class="mb-drag-tip"><svg class="ic"><use href="#i-arrow-up-right"/></svg>Drag to OpenCode</div>
+              <div class="thumb"><svg class="art" viewBox="0 0 200 126" preserveAspectRatio="xMidYMid slice"><use href="#art-browser"/></svg></div>
+              <div class="info">
+                <div class="name">Screenshot 2026-12-30 at 10.42.18.png</div>
+                <div class="meta"><span class="chip">Screenshot</span><span>2 min ago</span></div>
+              </div>
+              <span class="grip"><svg class="ic"><use href="#i-grip"/></svg></span>
+              <svg class="mb-cursor" viewBox="0 0 24 28" aria-hidden="true"><path d="M4 2.5v20.2l5.2-4.9 3.3 7.4 3.1-1.4-3.2-7.2h7.1z" fill="#FFF8EC" stroke="#17120C" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            </div>
+
+            <div class="mb-row">
+              <div class="thumb"><svg class="art" viewBox="0 0 200 126" preserveAspectRatio="xMidYMid slice"><use href="#art-pdf"/></svg></div>
+              <div class="info">
+                <div class="name">Tax Receipt — December.pdf</div>
+                <div class="meta"><span class="chip">Document</span><span>5 min ago</span><span class="from">· iPhone</span></div>
+              </div>
+              <span class="grip"><svg class="ic"><use href="#i-grip"/></svg></span>
+            </div>
+
+            <div class="mb-row">
+              <div class="thumb"><svg class="art" viewBox="0 0 200 126" preserveAspectRatio="xMidYMid slice"><use href="#art-coast"/></svg></div>
+              <div class="info">
+                <div class="name">IMG_4821.HEIC</div>
+                <div class="meta"><span class="chip">Photo</span><span>12 min ago</span><span class="from">· iPhone</span></div>
+              </div>
+              <span class="grip"><svg class="ic"><use href="#i-grip"/></svg></span>
+            </div>
+
+            <div class="mb-row">
+              <div class="thumb"><svg class="art" viewBox="0 0 200 126" preserveAspectRatio="xMidYMid slice"><use href="#art-audio"/></svg></div>
+              <div class="info">
+                <div class="name">voice-memo-1228.m4a</div>
+                <div class="meta"><span class="chip">Audio</span><span>Yesterday</span><span class="from">· Pixel</span></div>
+              </div>
+              <span class="grip"><svg class="ic"><use href="#i-grip"/></svg></span>
+            </div>
+
+            <div class="mb-row">
+              <div class="thumb"><svg class="art" viewBox="0 0 200 126" preserveAspectRatio="xMidYMid slice"><use href="#art-code"/></svg></div>
+              <div class="info">
+                <div class="name">offsite-notes.md</div>
+                <div class="meta"><span class="chip">Document</span><span>Yesterday</span><span class="from">· MacBook</span></div>
+              </div>
+              <span class="grip"><svg class="ic"><use href="#i-grip"/></svg></span>
+            </div>
+          </div>
+
+          <div class="mb-drop"><svg class="ic"><use href="#i-inbox"/></svg><span><b>Drop files here</b> to add to Trove</span></div>
+
+          <div class="mb-foot">
+            <button class="btn dark-ghost"><svg class="ic"><use href="#i-qr"/></svg>Pair device</button>
+            <button class="btn amber"><svg class="ic"><use href="#i-monitor"/></svg>Open Trove</button>
+          </div>
+        </div>
+      </figure>
+    </div>
+
+    <div class="callouts">
+      <div class="callout">
+        <span class="c-ico"><svg class="ic"><use href="#i-grip"/></svg></span>
+        <div><h4>A real drag source, not a copy</h4><p>Each row backs its drag with <b>NSFilePromiseProvider</b>. Dropping into OpenCode, Finder, or Mail hands the destination a real file on demand — no need to expose the Trove library or pre-copy temp files.</p></div>
+      </div>
+      <div class="callout">
+        <span class="c-ico dark"><svg class="ic"><use href="#i-inbox"/></svg></span>
+        <div><h4>Recents are ledger order</h4><p>The popover lists the newest <b>file.added</b> entries. A screenshot saved on iPhone rises to the top as soon as the Mac receives the ledger op — bytes can still be arriving.</p></div>
+      </div>
+      <div class="callout">
+        <span class="c-ico green"><svg class="ic"><use href="#i-sync"/></svg></span>
+        <div><h4>One process, two surfaces</h4><p>The main window and menu bar item share one engine and local store. Closing the window leaves Trove seeding in the menu bar; quitting removes the status item and stops sync.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────────────────────── iOS ───────────────────────────── -->
+  <section class="section" id="ios">
+    <div class="section-head">
+      <div>
+        <div class="left"><span class="num">02</span><h2>iOS</h2></div>
+        <p class="desc">A calm, thumb-first library, plus a Share Extension that puts “Save to Trove” in the system share sheet of any app. The extension copies into an App Group inbox; the containing app hashes, files, and syncs.</p>
+      </div>
+      <div class="stack">
+        <span class="pill dark">SwiftUI</span>
+        <span class="pill">Share Extension</span>
+        <span class="pill">App Group inbox</span>
+      </div>
+    </div>
+
+    <div class="ios-stack">
+      <!-- iOS Library -->
+      <figure class="artboard" id="ios-library">
+        <div class="art-label"><span class="dot"></span><b>Library</b><span class="spacer"></span><span class="spec">iPhone</span></div>
+        <div class="phone">
+          <div class="phone-screen">
+            <div class="dynamic-island"></div>
+            <div class="statusbar">
+              <span class="st-time">10:42</span>
+              <div class="st-icons"><span class="sig"><i></i><i></i><i></i><i></i></span><svg class="ic"><use href="#i-wifi"/></svg><span class="battery"></span></div>
+            </div>
+            <div class="ios-content">
+              <div class="ios-head">
+                <div><h2>Trove</h2><div class="sub">Your files, close by.</div></div>
+                <div class="ios-round-btn"><svg class="ic"><use href="#i-qr"/></svg></div>
+              </div>
+              <div class="search-pill"><svg class="ic"><use href="#i-search"/></svg>Search files, tags, and text</div>
+              <div class="ios-sync-line">
+                <span class="dot"></span>3 devices paired
+                <span class="work"><span class="mini-ring"></span>Syncing to Pixel 10 · 68%</span>
+              </div>
+              <div class="ios-chips">
+                <span class="chip">All <span class="n">128</span></span>
+                <span class="chip on"><svg class="ic"><use href="#i-monitor"/></svg>Screenshots <span class="n">24</span></span>
+                <span class="chip"><svg class="ic"><use href="#i-image"/></svg>Photos <span class="n">31</span></span>
+                <span class="chip"><svg class="ic"><use href="#i-file"/></svg>Docs <span class="n">18</span></span>
+              </div>
+              <div class="ios-sec-head"><h3>Screenshots <span>24 files</span></h3><button>See all</button></div>
+              <div class="ios-grid">
+                <div class="ios-card">
+                  <div class="thumb"><svg class="art" viewBox="0 0 200 126" preserveAspectRatio="xMidYMid slice"><use href="#art-browser"/></svg><span class="tag-float amber"><svg class="ic xs"><use href="#i-sparkles"/></svg>design</span></div>
+                  <div class="n">Screenshot 2026-12-30 at 10.42.18.png</div>
+                  <div class="m">2 min ago · This Mac</div>
+                </div>
+                <div class="ios-card">
+                  <div class="thumb"><svg class="art" viewBox="0 0 200 126" preserveAspectRatio="xMidYMid slice"><use href="#art-receipt"/></svg><span class="tag-float">receipt</span></div>
+                  <div class="n">Screenshot 2026-12-29 at 16.08.02.png</div>
+                  <div class="m">Yesterday · iPhone</div>
+                </div>
+                <div class="ios-card">
+                  <div class="thumb"><svg class="art" viewBox="0 0 200 126" preserveAspectRatio="xMidYMid slice"><use href="#art-chat"/></svg><span class="tag-float">travel</span></div>
+                  <div class="n">Screenshot 2026-12-28 at 09.15.44.png</div>
+                  <div class="m">Dec 28 · Pixel</div>
+                </div>
+                <div class="ios-card">
+                  <div class="thumb"><svg class="art" viewBox="0 0 200 126" preserveAspectRatio="xMidYMid slice"><use href="#art-dashboard"/></svg><span class="tag-float dark">work</span></div>
+                  <div class="n">Screenshot 2026-12-27 at 21.03.11.png</div>
+                  <div class="m">Dec 27 · This Mac</div>
+                </div>
+              </div>
+            </div>
+            <div class="ios-tabbar">
+              <div class="ios-tab on"><svg class="ic"><use href="#i-grid"/></svg>Library</div>
+              <div class="ios-tab"><svg class="ic"><use href="#i-wifi"/></svg>Nearby</div>
+              <div class="ios-tab"><svg class="ic"><use href="#i-sliders"/></svg>Settings</div>
+            </div>
+            <div class="home-indicator"></div>
+          </div>
+        </div>
+      </figure>
+
+      <!-- iOS File detail -->
+      <figure class="artboard" id="ios-detail">
+        <div class="art-label"><span class="dot"></span><b>File detail</b><span class="spacer"></span><span class="spec">iPhone</span></div>
+        <div class="phone">
+          <div class="phone-screen">
+            <div class="dynamic-island"></div>
+            <div class="statusbar">
+              <span class="st-time">10:42</span>
+              <div class="st-icons"><span class="sig"><i></i><i></i><i></i><i></i></span><svg class="ic"><use href="#i-wifi"/></svg><span class="battery"></span></div>
+            </div>
+            <div class="detail-nav">
+              <span class="nav-back"><svg class="ic"><use href="#i-chevron-left"/></svg>Screenshots</span>
+              <span class="detail-more"><svg class="ic"><use href="#i-ellipsis"/></svg></span>
+            </div>
+            <div class="detail-body">
+              <div class="thumb detail-preview"><svg class="art" viewBox="0 0 200 126" preserveAspectRatio="xMidYMid slice"><use href="#art-browser"/></svg><span class="tag-float amber"><svg class="ic xs"><use href="#i-sparkles"/></svg>Screenshot · auto</span></div>
+              <div class="detail-title">Screenshot 2026-12-30 at 10.42.18.png</div>
+              <div class="detail-sub">PNG · 2.4 MB · from My MacBook</div>
+              <div class="detail-tags">
+                <span class="tag amber">screenshot</span><span class="tag violet">design</span><span class="tag blue">work</span><span class="tag add">+ tag</span>
+              </div>
+              <div class="detail-card">
+                <div class="dc-head"><h4>Availability</h4><span>2 of 3 devices up to date</span></div>
+                <div class="ios-dev-row">
+                  <span class="d-ico"><svg class="ic"><use href="#i-laptop"/></svg></span>
+                  <span><b>My MacBook</b><small>Original · online</small></span>
+                  <span class="state"><svg class="ic"><use href="#i-check"/></svg></span>
+                </div>
+                <div class="ios-dev-row">
+                  <span class="d-ico"><svg class="ic"><use href="#i-phone"/></svg></span>
+                  <span><b>My iPhone</b><small>This iPhone</small></span>
+                  <span class="state"><svg class="ic"><use href="#i-check"/></svg></span>
+                </div>
+                <div class="ios-dev-row sync">
+                  <span class="d-ico"><svg class="ic"><use href="#i-phone"/></svg></span>
+                  <span><b>My Pixel</b><small>Receiving over Wi-Fi</small></span>
+                  <span class="state">68%</span>
+                </div>
+                <div class="ios-dev-progress"><i></i></div>
+              </div>
+              <div class="ledger-strip">
+                <svg class="ic"><use href="#i-check"/></svg>
+                <span>Ledger op <b>#481</b> verified</span>
+                <code>4f9c…a1e2</code>
+              </div>
+            </div>
+            <div class="detail-actions">
+              <button class="btn primary"><svg class="ic"><use href="#i-share"/></svg>Share</button>
+              <button class="btn"><svg class="ic"><use href="#i-download"/></svg>Save to Files</button>
+            </div>
+            <div class="home-indicator"></div>
+          </div>
+        </div>
+      </figure>
+
+      <!-- iOS share sheet -->
+      <figure class="artboard" id="ios-share-sheet">
+        <div class="art-label"><span class="dot"></span><b>Share sheet</b><span class="spacer"></span><span class="spec">iPhone</span></div>
+        <div class="phone">
+          <div class="phone-screen">
+            <div class="dynamic-island"></div>
+            <div class="host-dim">
+              <div class="host-photo"><svg class="art" viewBox="0 0 200 126" preserveAspectRatio="xMidYMid slice"><use href="#art-browser"/></svg></div>
+              <div class="host-title"><small>Preview · shared item</small><b>A place for every file.</b></div>
+            </div>
+            <div class="scrim"></div>
+            <div class="statusbar" style="color:#fff">
+              <span class="st-time">10:42</span>
+              <div class="st-icons"><span class="sig"><i></i><i></i><i></i><i></i></span><svg class="ic"><use href="#i-wifi"/></svg><span class="battery"></span></div>
+            </div>
+            <div class="ios-sheet">
+              <div class="grabber"></div>
+              <div class="share-preview">
+                <div class="thumb"><svg class="art" viewBox="0 0 200 126" preserveAspectRatio="xMidYMid slice"><use href="#art-browser"/></svg></div>
+                <div style="min-width:0"><div class="n">Screenshot 2026-12-30 at 10.42.18.png</div><div class="m">Screenshot · 2.4 MB</div></div>
+              </div>
+              <div class="share-apps">
+                <div class="share-app"><span class="app-ico airdrop"><svg class="ic"><use href="#i-wifi"/></svg></span>AirDrop</div>
+                <div class="share-app"><span class="app-ico messages"><svg class="ic"><use href="#i-message"/></svg></span>Messages</div>
+                <div class="share-app"><span class="app-ico mail"><svg class="ic"><use href="#i-mail"/></svg></span>Mail</div>
+                <div class="share-app trove">
+                  <span class="callout-pill">Trove appears right in the share sheet</span>
+                  <span class="app-ico trove"><img src="app-icon.svg" alt="Trove"></span>
+                  Save to Trove
+                </div>
+                <div class="share-app"><span class="app-ico notes"><svg class="ic"><use href="#i-file"/></svg></span>Notes</div>
+              </div>
+              <div class="share-actions">
+                <div class="share-act"><svg class="ic"><use href="#i-copy"/></svg>Copy</div>
+                <div class="share-act"><svg class="ic"><use href="#i-folder"/></svg>Save to Files<span class="chev"><svg class="ic"><use href="#i-chevron-right"/></svg></span></div>
+                <div class="share-act"><svg class="ic"><use href="#i-printer"/></svg>Print</div>
+              </div>
+            </div>
+            <div class="home-indicator"></div>
+          </div>
+        </div>
+      </figure>
+
+      <!-- iOS Trove save extension -->
+      <figure class="artboard" id="ios-save">
+        <div class="art-label"><span class="dot"></span><b>Save to Trove</b><span class="spacer"></span><span class="spec">Share Extension</span></div>
+        <div class="phone">
+          <div class="phone-screen">
+            <div class="dynamic-island"></div>
+            <div class="host-dim">
+              <div class="host-photo" style="inset:0 0 30% 0"><svg class="art" viewBox="0 0 200 126" preserveAspectRatio="xMidYMid slice"><use href="#art-browser"/></svg></div>
+            </div>
+            <div class="scrim"></div>
+            <div class="statusbar" style="color:#fff">
+              <span class="st-time">10:42</span>
+              <div class="st-icons"><span class="sig"><i></i><i></i><i></i><i></i></span><svg class="ic"><use href="#i-wifi"/></svg><span class="battery"></span></div>
+            </div>
+            <div class="save-sheet">
+              <div class="grabber"></div>
+              <div class="save-head">
+                <img src="app-icon.svg" alt="">
+                <div><h3>Save to Trove</h3><div class="sub">From Photos · 1 file</div></div>
+                <span class="save-close"><svg class="ic"><use href="#i-x"/></svg></span>
+              </div>
+              <div class="save-file">
+                <div class="thumb"><svg class="art" viewBox="0 0 200 126" preserveAspectRatio="xMidYMid slice"><use href="#art-browser"/></svg></div>
+                <div style="min-width:0"><div class="n">Screenshot 2026-12-30 at 10.42.18.png</div><div class="m">PNG · 2.4 MB</div></div>
+              </div>
+              <div class="save-label"><svg class="ic"><use href="#i-sparkles"/></svg>Organized for you</div>
+              <div class="org-row">
+                <span class="org-chip"><svg class="ic"><use href="#i-monitor"/></svg>Screenshots</span>
+                <span class="org-chip auto">AUTO</span>
+                <span style="font-size:9.5px;color:var(--muted);margin-left:2px">Screen-size match</span>
+              </div>
+              <div class="save-tags">
+                <span class="tag amber"><svg class="ic xs" style="width:10px;height:10px;margin-right:3px"><use href="#i-sparkles"/></svg>screenshot</span>
+                <span class="tag violet">design</span>
+                <span class="tag add">+ Add tag</span>
+              </div>
+              <div class="save-dest">
+                <svg class="ic"><use href="#i-folder"/></svg><b>Screenshots</b><small>Smart collection</small>
+                <span class="chev"><svg class="ic"><use href="#i-chevron-right"/></svg></span>
+              </div>
+              <div class="save-note">
+                <svg class="ic"><use href="#i-cloud-off"/></svg>
+                <span><b>Stored on this iPhone.</b> Syncs directly to nearby paired devices when Trove opens. No cloud, no account.</span>
+              </div>
+              <div class="save-nearby">
+                <svg class="ic"><use href="#i-wifi"/></svg>
+                <div><b>2 paired devices nearby</b><small>My MacBook · My Pixel</small></div>
+                <span class="ready">READY</span>
+              </div>
+              <button class="save-primary"><svg class="ic"><use href="#i-inbox"/></svg>Save to Trove</button>
+              <div class="save-cancel">Cancel</div>
+              <div class="save-home"></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+
+    <div class="callouts" style="margin-top:30px">
+      <div class="callout">
+        <span class="c-ico"><svg class="ic"><use href="#i-share"/></svg></span>
+        <div><h4>The OS share sheet is the “quick share” action</h4><p>iOS does not let apps inject a button into other apps. Trove ships a <b>Share Extension</b>, so it sits next to AirDrop, Messages, and Mail in the native share sheet of any app that shares files or images.</p></div>
+      </div>
+      <div class="callout">
+        <span class="c-ico dark"><svg class="ic"><use href="#i-inbox"/></svg></span>
+        <div><h4>Extension copies; the app ingests</h4><p>The extension streams the file into an <b>App Group inbox</b> and returns immediately — it never loads a 2 GB file into memory. Hashing, classification, ledger append, and sync run in the containing app.</p></div>
+      </div>
+      <div class="callout">
+        <span class="c-ico green"><svg class="ic"><use href="#i-cloud-off"/></svg></span>
+        <div><h4>Expectations set at save time</h4><p>The sheet says where the file lives and where it goes. Because iOS suspends background sync, Trove syncs while open or during brief background time and shows “Nearby” status clearly.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────────────────────── Android ───────────────────────────── -->
+  <section class="section" id="android">
+    <div class="section-head">
+      <div>
+        <div class="left"><span class="num">03</span><h2>Android</h2></div>
+        <p class="desc">Material 3 Compose with Trove’s warm palette. Trove registers as a share target (and Direct Share target), receives the file in a bottom sheet, copies it immediately, then files and syncs it — no injected buttons, no accessibility hacks.</p>
+      </div>
+      <div class="stack">
+        <span class="pill dark">Kotlin + Jetpack Compose</span>
+        <span class="pill">Material 3</span>
+        <span class="pill">ACTION_SEND</span>
+      </div>
+    </div>
+
+    <div class="and-stack">
+      <!-- Android Library -->
+      <figure class="artboard" id="android-library">
+        <div class="art-label"><span class="dot"></span><b>Library</b><span class="spacer"></span><span class="spec">Pixel</span></div>
+        <div class="phone android">
+          <div class="phone-screen">
+            <div class="punch-hole"></div>
+            <div class="statusbar">
+              <span class="st-time">10:42</span>
+              <div class="st-icons"><span class="sig"><i></i><i></i><i></i><i></i></span><svg class="ic"><use href="#i-wifi"/></svg><span class="battery"></span></div>
+            </div>
+            <div class="and-content">
+              <div class="and-appbar">
+                <h2>Trove</h2>
+                <div class="actions">
+                  <span class="and-icon-btn tonal"><svg class="ic"><use href="#i-qr"/></svg></span>
+                  <span class="and-icon-btn amber"><svg class="ic"><use href="#i-plus"/></svg></span>
+                </div>
+              </div>
+              <div class="and-sync">
+                <span class="track"></span><span class="bar"></span>
+                <span class="dot"></span><span class="txt">Receiving 1 file from My MacBook</span><span class="pct">68%</span>
+              </div>
+              <div class="and-search"><svg class="ic"><use href="#i-search"/></svg>Search in Trove<span class="filter"><svg class="ic"><use href="#i-sliders"/></svg></span></div>
+              <div class="and-chips">
+                <span class="mchip">All <span class="n">128</span></span>
+                <span class="mchip on"><svg class="ic"><use href="#i-monitor"/></svg>Screenshots <span class="n">24</span></span>
+                <span class="mchip"><svg class="ic"><use href="#i-image"/></svg>Photos <span class="n">31</span></span>
+                <span class="mchip"><svg class="ic"><use href="#i-file"/></svg>Docs <span class="n">18</span></span>
+              </div>
+              <div class="and-sec-head">
+                <h3>Screenshots <span>24 files</span></h3>
+                <span class="sort">Newest <svg class="ic"><use href="#i-chevron-down"/></svg></span>
+              </div>
+              <div class="and-grid">
+                <div class="and-card">
+                  <div class="thumb"><svg class="art" viewBox="0 0 200 126" preserveAspectRatio="xMidYMid slice"><use href="#art-browser"/></svg><span class="tag-float amber"><svg class="ic xs"><use href="#i-sparkles"/></svg>design</span></div>
+                  <div class="n">Screenshot 2026-12-30 at 10.42.18.png</div>
+                  <div class="m">2 min ago · This Mac</div>
+                </div>
+                <div class="and-card">
+                  <div class="thumb"><svg class="art" viewBox="0 0 200 126" preserveAspectRatio="xMidYMid slice"><use href="#art-receipt"/></svg><span class="tag-float">receipt</span></div>
+                  <div class="n">Screenshot 2026-12-29 at 16.08.02.png</div>
+                  <div class="m">Yesterday · iPhone</div>
+                </div>
+                <div class="and-card">
+                  <div class="thumb"><svg class="art" viewBox="0 0 200 126" preserveAspectRatio="xMidYMid slice"><use href="#art-chat"/></svg><span class="tag-float">travel</span></div>
+                  <div class="n">Screenshot 2026-12-28 at 09.15.44.png</div>
+                  <div class="m">Dec 28 · Pixel</div>
+                </div>
+                <div class="and-card">
+                  <div class="thumb"><svg class="art" viewBox="0 0 200 126" preserveAspectRatio="xMidYMid slice"><use href="#art-dashboard"/></svg><span class="tag-float dark">work</span></div>
+                  <div class="n">Screenshot 2026-12-27 at 21.03.11.png</div>
+                  <div class="m">Dec 27 · This Mac</div>
+                </div>
+              </div>
+            </div>
+            <div class="and-nav">
+              <div class="and-tab on"><span class="pill"><svg class="ic"><use href="#i-grid"/></svg></span>Library</div>
+              <div class="and-tab"><span class="pill"><svg class="ic"><use href="#i-devices"/></svg></span>Devices</div>
+              <div class="and-tab"><span class="pill"><svg class="ic"><use href="#i-sliders"/></svg></span>Settings</div>
+            </div>
+            <div class="and-gesture"></div>
+          </div>
+        </div>
+      </figure>
+
+      <!-- Android Save to Trove -->
+      <figure class="artboard" id="android-save">
+        <div class="art-label"><span class="dot"></span><b>Save to Trove</b><span class="spacer"></span><span class="spec">Share target</span></div>
+        <div class="phone android">
+          <div class="phone-screen">
+            <div class="punch-hole"></div>
+            <div class="and-host">
+              <div class="host-top">
+                <div class="fake-title">Quarterly plan · shared file</div>
+                <div class="fake-line"></div>
+                <div class="fake-line short"></div>
+                <div class="fake-img"></div>
+              </div>
+            </div>
+            <div class="scrim"></div>
+            <div class="statusbar" style="z-index:22">
+              <span class="st-time">10:42</span>
+              <div class="st-icons"><span class="sig"><i></i><i></i><i></i><i></i></span><svg class="ic"><use href="#i-wifi"/></svg><span class="battery"></span></div>
+            </div>
+            <div class="and-save-sheet">
+              <div class="and-grabber"></div>
+              <div class="and-save-head">
+                <img src="app-icon.svg" alt="">
+                <div><h3>Save to Trove</h3><div class="sub">From Chrome · 1 file</div></div>
+                <span class="and-save-close"><svg class="ic"><use href="#i-x"/></svg></span>
+              </div>
+              <div class="and-file">
+                <div class="thumb"><svg class="art" viewBox="0 0 200 126" preserveAspectRatio="xMidYMid slice"><use href="#art-browser"/></svg></div>
+                <div style="min-width:0"><div class="n">Screenshot 2026-12-30 at 10.42.18.png</div><div class="m">PNG · 2.4 MB</div></div>
+              </div>
+              <div class="and-save-label"><svg class="ic"><use href="#i-sparkles"/></svg>Auto-organized</div>
+              <div class="and-tagrow">
+                <span class="mchip on sm"><svg class="ic"><use href="#i-monitor"/></svg>Screenshots</span>
+                <span class="tag amber">screenshot</span>
+                <span class="tag violet">design</span>
+                <span class="tag ghost">+ Tag</span>
+              </div>
+              <div class="and-note">
+                <svg class="ic"><use href="#i-cloud-off"/></svg>
+                <span><b style="color:var(--ink-2);font-weight:600">Stored on this Pixel.</b> Syncs directly to nearby paired devices. No cloud, no account.</span>
+              </div>
+              <div class="and-quick">
+                <span>Quick save next time<small>Skip this sheet and file automatically</small></span>
+                <span class="mswitch"><i></i></span>
+              </div>
+              <button class="and-primary"><svg class="ic"><use href="#i-check"/></svg>Save to Trove</button>
+              <div class="and-cancel">Cancel</div>
+              <div class="and-gesture" style="z-index:42"></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+
+      <!-- Android File detail -->
+      <figure class="artboard" id="android-detail">
+        <div class="art-label"><span class="dot"></span><b>File detail</b><span class="spacer"></span><span class="spec">Pixel</span></div>
+        <div class="phone android">
+          <div class="phone-screen">
+            <div class="punch-hole"></div>
+            <div class="statusbar">
+              <span class="st-time">10:42</span>
+              <div class="st-icons"><span class="sig"><i></i><i></i><i></i><i></i></span><svg class="ic"><use href="#i-wifi"/></svg><span class="battery"></span></div>
+            </div>
+            <div class="and-detail-body">
+              <div class="and-detail-nav">
+                <span class="back"><svg class="ic"><use href="#i-chevron-left"/></svg>Screenshots</span>
+                <span class="and-icon-btn"><svg class="ic"><use href="#i-ellipsis"/></svg></span>
+              </div>
+              <div class="thumb and-detail-preview"><svg class="art" viewBox="0 0 200 126" preserveAspectRatio="xMidYMid slice"><use href="#art-browser"/></svg><span class="tag-float amber"><svg class="ic xs"><use href="#i-sparkles"/></svg>Screenshot · auto</span></div>
+              <div class="and-detail-title">Screenshot 2026-12-30 at 10.42.18.png</div>
+              <div class="and-detail-sub">PNG · 2.4 MB · from My MacBook</div>
+              <div class="and-detail-tags">
+                <span class="tag amber">screenshot</span><span class="tag violet">design</span><span class="tag blue">work</span><span class="tag ghost">+ tag</span>
+              </div>
+              <div class="and-detail-card">
+                <div class="dc-head"><h4>Availability</h4><span>2 of 3 devices up to date</span></div>
+                <div class="ios-dev-row">
+                  <span class="d-ico"><svg class="ic"><use href="#i-laptop"/></svg></span>
+                  <span><b>My MacBook</b><small>Original · online</small></span>
+                  <span class="state"><svg class="ic"><use href="#i-check"/></svg></span>
+                </div>
+                <div class="ios-dev-row">
+                  <span class="d-ico"><svg class="ic"><use href="#i-phone"/></svg></span>
+                  <span><b>My iPhone</b><small>Nearby</small></span>
+                  <span class="state"><svg class="ic"><use href="#i-check"/></svg></span>
+                </div>
+                <div class="ios-dev-row sync">
+                  <span class="d-ico"><svg class="ic"><use href="#i-phone"/></svg></span>
+                  <span><b>My Pixel</b><small>This Pixel · receiving over Wi-Fi</small></span>
+                  <span class="state">68%</span>
+                </div>
+                <div class="ios-dev-progress"><i></i></div>
+              </div>
+              <div class="and-ledger">
+                <svg class="ic"><use href="#i-check"/></svg>
+                <span>Ledger op <b>#481</b> verified on this device</span>
+                <code>4f9c…a1e2</code>
+              </div>
+            </div>
+            <div class="and-detail-actions">
+              <button class="btn primary"><svg class="ic"><use href="#i-share"/></svg>Share</button>
+              <button class="btn"><svg class="ic"><use href="#i-download"/></svg>Save a copy</button>
+            </div>
+            <div class="and-gesture"></div>
+          </div>
+        </div>
+      </figure>
+
+      <!-- Android notes -->
+      <aside class="and-side">
+        <div class="note-card">
+          <h3>Share sheet first, not overlays</h3>
+          <p>Trove registers an exported activity for <code>ACTION_SEND</code> and <code>ACTION_SEND_MULTIPLE</code>, publishes Direct Share targets, and shows the confirmation as a Material bottom sheet. “Quick save next time” skips this sheet for one-tap saves.</p>
+          <p>The receiver streams each <code>content://</code> URI into app storage immediately — before the temporary grant from the sending app expires — then hands the local inbox entry to the core engine.</p>
+        </div>
+        <div class="mini-principles">
+          <div class="mini">
+            <svg class="ic"><use href="#i-inbox"/></svg>
+            <b>Copy before returning</b>
+            <span>Host URI grants are short-lived. Large files copy in a <code>dataSync</code> foreground service with a progress notification.</span>
+          </div>
+          <div class="mini">
+            <svg class="ic"><use href="#i-wifi"/></svg>
+            <b>Android 17 ready</b>
+            <span>Targets API 37 and requests <code>ACCESS_LOCAL_NETWORK</code> at runtime before mDNS discovery or LAN sockets.</span>
+          </div>
+          <div class="mini">
+            <svg class="ic"><use href="#i-devices"/></svg>
+            <b>Direct Share target</b>
+            <span>Recent contacts and Trove appear in the system Sharesheet’s direct row for fast, context-aware sending.</span>
+          </div>
+          <div class="mini">
+            <svg class="ic"><use href="#i-cloud-off"/></svg>
+            <b>Same brand, M3 bones</b>
+            <span>Material 3 components and motion, Trove’s amber/ink palette, and a fixed light/dark scheme rather than dynamic color.</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="callouts" style="margin-top:30px">
+      <div class="callout">
+        <span class="c-ico"><svg class="ic"><use href="#i-share"/></svg></span>
+        <div><h4>Where the “Save to Trove” button lives</h4><p>Android shows Trove in the system Sharesheet when another app shares a file or image. Direct Share can pin Trove in the top row, and the Quick Settings tile can open Trove’s receive screen — no overlay over other apps.</p></div>
+      </div>
+      <div class="callout">
+        <span class="c-ico dark"><svg class="ic"><use href="#i-inbox"/></svg></span>
+        <div><h4>Hand off, don’t hold on</h4><p>The share receiver’s only job is to persist bytes and metadata into the app’s inbox. Hashing, classification, the ledger op, and Wi-Fi sync belong to the shared core and WorkManager / foreground service.</p></div>
+      </div>
+      <div class="callout">
+        <span class="c-ico green"><svg class="ic"><use href="#i-lock"/></svg></span>
+        <div><h4>Modern Android permissions, up front</h4><p>No broad storage permission: shares arrive via URIs and imports use the system picker. Local-network access is explained in context and degrades gracefully if denied.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────────────────────── How it flows ───────────────────────────── -->
+  <section class="section" id="flow">
+    <div class="section-head">
+      <div>
+        <div class="left"><span class="num">04</span><h2>How a file moves</h2></div>
+        <p class="desc">The same five steps on every platform. No step depends on a Trove service; an always-on Mac can act as a store-and-forward peer for devices that are never online at the same time.</p>
+      </div>
+      <div class="stack"><span class="pill amber">Local-first</span><span class="pill">Eventually consistent</span></div>
+    </div>
+    <div class="flow">
+      <div class="flow-step">
+        <div class="fs-top"><span class="fs-num">01</span><span class="fs-ico"><svg class="ic"><use href="#i-share"/></svg></span></div>
+        <h4>Save or drop</h4>
+        <p>Share sheet on iPhone or Pixel; menu bar drop zone, drag onto the window, or file picker on the Mac.</p>
+      </div>
+      <div class="flow-step">
+        <div class="fs-top"><span class="fs-num">02</span><span class="fs-ico"><svg class="ic"><use href="#i-inbox"/></svg></span></div>
+        <h4>Ingest</h4>
+        <p>Stream into the content-addressed store. Hash each 4 MiB chunk and the whole file; never load it all into memory.</p>
+      </div>
+      <div class="flow-step">
+        <div class="fs-top"><span class="fs-num">03</span><span class="fs-ico"><svg class="ic"><use href="#i-sparkles"/></svg></span></div>
+        <h4>Classify</h4>
+        <p>Rules and on-device signals choose a smart collection and auto-tags. Human edits win and are never overwritten.</p>
+      </div>
+      <div class="flow-step">
+        <div class="fs-top"><span class="fs-num">04</span><span class="fs-ico"><svg class="ic"><use href="#i-file"/></svg></span></div>
+        <h4>Append to ledger</h4>
+        <p>One signed op records the file, its metadata, and its origin. The local view updates immediately, online or not.</p>
+      </div>
+      <div class="flow-step">
+        <div class="fs-top"><span class="fs-num">05</span><span class="fs-ico"><svg class="ic"><use href="#i-wifi"/></svg></span></div>
+        <h4>Gossip to peers</h4>
+        <p>On a local connection, paired devices swap vector clocks, missing ops, then missing chunks. Any peer can relay.</p>
+      </div>
+    </div>
+
+    <div class="taxonomy">
+      <div class="tax"><span class="t-ico amber"><svg class="ic"><use href="#i-monitor"/></svg></span><b>Screenshots</b><span>Screen-class dimensions, no camera EXIF, filename hints. Beats Photo.</span></div>
+      <div class="tax"><span class="t-ico green"><svg class="ic"><use href="#i-image"/></svg></span><b>Photos</b><span>Camera EXIF, image type, capture metadata; screenshots excluded.</span></div>
+      <div class="tax"><span class="t-ico blue"><svg class="ic"><use href="#i-file"/></svg></span><b>Documents</b><span>PDF, office, text, Markdown. OCR and receipt signals come next.</span></div>
+      <div class="tax"><span class="t-ico violet"><svg class="ic"><use href="#i-film"/></svg></span><b>Media</b><span>Audio and video; duration, codecs, poster frame.</span></div>
+      <div class="tax"><span class="t-ico rose"><svg class="ic"><use href="#i-archive"/></svg></span><b>Archives</b><span>ZIP, 7z, tar, gz. List contents; never auto-extract.</span></div>
+      <div class="tax"><span class="t-ico ink"><svg class="ic"><use href="#i-inbox"/></svg></span><b>Other</b><span>Unknown types are still saved, hashed, synced, and searchable by name.</span></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div><b>Trove — design mockups v0.1</b> · Dec 30, 2026. HTML/CSS is the mockup medium only; shipped apps are SwiftUI/AppKit and Jetpack Compose with a shared native core. App icon and all thumbnails are original vector artwork.</div>
+    <div class="mono">COMPANION PLAN · docs/IMPLEMENTATION_PLAN.md</div>
+  </footer>
+
+</main>
+
+<script>
+  // Fit the fixed-width board to narrower browser panes for comfortable review.
+  // The 1700 px render viewport is intentionally left at 1:1.
+  (function fitBoard() {
+    const board = document.querySelector('.board');
+    function fit() {
+      const w = document.documentElement.clientWidth;
+      board.style.zoom = w < 1660 ? String(w / 1700) : '';
+    }
+    addEventListener('resize', fit, { passive: true });
+    fit();
+  })();
+</script>
+</body>
+</html>

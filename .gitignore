@@ -1,0 +1,35 @@
+# macOS
+.DS_Store
+
+# Node/design tooling
+node_modules/
+
+# Xcode / Swift
+*.xcuserstate
+xcuserdata/
+DerivedData/
+.build/
+.swiftpm/
+*.xcresult
+
+# Rust
+target/
+
+# Android / Gradle
+.gradle/
+local.properties
+*.iml
+.idea/
+build/
+captures/
+
+# Local Hub dev data
+data/
+
+# Local env / secrets
+.env
+.env.*
+!.env.example
+
+# Generated Rust native libraries (run scripts/build-android-core.sh)
+android/app/src/main/jniLibs/*/libtrove_ffi.so

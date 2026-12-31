@@ -1,0 +1,25 @@
+[package]
+name = "trove-hub"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+trove-core = { path = "../../core/trove-core" }
+axum = { version = "0.8", features = ["multipart", "ws"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal", "fs", "io-util", "sync", "time"] }
+futures-util = "0.3"
+tokio-util = { version = "0.7", features = ["io"] }
+maud = { version = "0.28", features = ["axum"] }
+qrcode = "0.15"
+argon2 = "0.5"
+rand.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+hex.workspace = true
+thiserror.workspace = true
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"
+tempfile.workspace = true

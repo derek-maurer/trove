@@ -1,0 +1,694 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0D4CC8A804FEEFED8101C570 /* LanDiscovery.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAD882C16A0B4790DB1C800 /* LanDiscovery.swift */; };
+		135B35734E2B64A2470A1AAD /* MacViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47BCF321AA582D9FDA84F57A /* MacViewModel.swift */; };
+		14FEDE8E1B740B0B0DAE6B1C /* TroveShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 27076993C6B43D6D9554AD0E /* TroveShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		15BBFDE4943EC8D1D43AE861 /* TroveCore.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = A421EF37CE912DBCD79EE4FE /* TroveCore.xcframework */; };
+		2D4483A4334A9EB7B2B57C85 /* MacViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F47741FB9C2E28076C1E60C /* MacViews.swift */; };
+		35535EA692CD7E076C7EBE89 /* TroveCore.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = A421EF37CE912DBCD79EE4FE /* TroveCore.xcframework */; };
+		4810E316195CEB2C82ACBA52 /* DragOut.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42421EEDBCF5B715ACDB1093 /* DragOut.swift */; };
+		5D2D10FE7BAC2E93F5C304CC /* MacRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 011679BBBB3182FD785BB767 /* MacRepository.swift */; };
+		69ED4E7633BA29C20AD317B0 /* TroveApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1770EC4FFA8852E606153E3 /* TroveApp.swift */; };
+		6AECEBB03B7BBAADED35C387 /* trove_ffi.swift in Sources */ = {isa = PBXBuildFile; fileRef = 655697869FD686274C0A1B09 /* trove_ffi.swift */; };
+		6B7C2947C8F89855E20BA8C3 /* TroveViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F46894E302927B253BF0492 /* TroveViewModel.swift */; };
+		7A250398842A19B2F59FEE7D /* MacTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CEB4B1DE4EA248FA4BF98AB /* MacTheme.swift */; };
+		9A3351D8FBE3D7602E16A55E /* Views.swift in Sources */ = {isa = PBXBuildFile; fileRef = C72F5510F08A258DB499D703 /* Views.swift */; };
+		9D32C0C75484511DA1CC1E16 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D1153094795E458991094E55 /* Assets.xcassets */; };
+		AC165672E0511C1DA173924C /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 685F624ABF9304ED22B480DE /* ShareViewController.swift */; };
+		C2337F4E7CD1A25F2EB5ABC5 /* TroveCore.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = A421EF37CE912DBCD79EE4FE /* TroveCore.xcframework */; };
+		C2E6D4E028C296C01CD33832 /* trove_ffi.swift in Sources */ = {isa = PBXBuildFile; fileRef = 655697869FD686274C0A1B09 /* trove_ffi.swift */; };
+		D53738C3AD3BEED728AFD504 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8314D03BBA3D028E3D2D3464 /* Assets.xcassets */; };
+		E7D8C4D60C127AC8053D33F6 /* LanDiscovery.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAD882C16A0B4790DB1C800 /* LanDiscovery.swift */; };
+		E901AC1EC426CB127A37E7CA /* TroveRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4ABD93860D8766FC670764F5 /* TroveRepository.swift */; };
+		FADA4F0AED3044F873ECB920 /* TroveMacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D39C19498DAF8FEC870ED488 /* TroveMacApp.swift */; };
+		FF5B2F04E1626363C46491E1 /* trove_ffi.swift in Sources */ = {isa = PBXBuildFile; fileRef = 655697869FD686274C0A1B09 /* trove_ffi.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		895ABAF0B704D6807D9C9364 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C156DD33915B495E65031E46 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 8DAE722D1326EDD6F34B86F6;
+			remoteInfo = TroveShare;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		4CA518456351893B82E06CEC /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				14FEDE8E1B740B0B0DAE6B1C /* TroveShare.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		011679BBBB3182FD785BB767 /* MacRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacRepository.swift; sourceTree = "<group>"; };
+		183C2DA5F7808A09681A121A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		27076993C6B43D6D9554AD0E /* TroveShare.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = TroveShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		3CEB4B1DE4EA248FA4BF98AB /* MacTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacTheme.swift; sourceTree = "<group>"; };
+		42421EEDBCF5B715ACDB1093 /* DragOut.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DragOut.swift; sourceTree = "<group>"; };
+		47BCF321AA582D9FDA84F57A /* MacViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacViewModel.swift; sourceTree = "<group>"; };
+		4ABD93860D8766FC670764F5 /* TroveRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TroveRepository.swift; sourceTree = "<group>"; };
+		4F46894E302927B253BF0492 /* TroveViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TroveViewModel.swift; sourceTree = "<group>"; };
+		5F47741FB9C2E28076C1E60C /* MacViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacViews.swift; sourceTree = "<group>"; };
+		655697869FD686274C0A1B09 /* trove_ffi.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = trove_ffi.swift; sourceTree = "<group>"; };
+		685F624ABF9304ED22B480DE /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
+		6FF0E58E8030F52D50D23678 /* TroveShare.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TroveShare.entitlements; sourceTree = "<group>"; };
+		8314D03BBA3D028E3D2D3464 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		8D802B929E58D84456AD8D4A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		97E12F722F7FD4EA1CD95C4C /* Trove.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Trove.entitlements; sourceTree = "<group>"; };
+		A421EF37CE912DBCD79EE4FE /* TroveCore.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = TroveCore.xcframework; path = ../build/apple/TroveCore.xcframework; sourceTree = "<group>"; };
+		AAAD882C16A0B4790DB1C800 /* LanDiscovery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanDiscovery.swift; sourceTree = "<group>"; };
+		B2EEC544CAF764334E06DC0A /* TroveMac.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TroveMac.entitlements; sourceTree = "<group>"; };
+		B9C555CD610A8D9B51A065C1 /* TroveMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TroveMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C72F5510F08A258DB499D703 /* Views.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views.swift; sourceTree = "<group>"; };
+		D1153094795E458991094E55 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		D1770EC4FFA8852E606153E3 /* TroveApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TroveApp.swift; sourceTree = "<group>"; };
+		D39C19498DAF8FEC870ED488 /* TroveMacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TroveMacApp.swift; sourceTree = "<group>"; };
+		D4E876421222BD84567D7B1D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		D5A0CB08ED5D36E50A6FA4D8 /* Trove.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Trove.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		1FACCB3340D4D55F8E998A82 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				15BBFDE4943EC8D1D43AE861 /* TroveCore.xcframework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		790AF111C6B721E3BE3BF73F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				35535EA692CD7E076C7EBE89 /* TroveCore.xcframework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D31ADD70A4F43736742039B0 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C2337F4E7CD1A25F2EB5ABC5 /* TroveCore.xcframework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		256147A40578287FF10E295B /* TroveShare */ = {
+			isa = PBXGroup;
+			children = (
+				183C2DA5F7808A09681A121A /* Info.plist */,
+				685F624ABF9304ED22B480DE /* ShareViewController.swift */,
+				6FF0E58E8030F52D50D23678 /* TroveShare.entitlements */,
+			);
+			path = TroveShare;
+			sourceTree = "<group>";
+		};
+		3734B4C415AB14230DA007D7 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				D5A0CB08ED5D36E50A6FA4D8 /* Trove.app */,
+				B9C555CD610A8D9B51A065C1 /* TroveMac.app */,
+				27076993C6B43D6D9554AD0E /* TroveShare.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3BF8501E9E19036671E951FB /* TroveiOS */ = {
+			isa = PBXGroup;
+			children = (
+				D1153094795E458991094E55 /* Assets.xcassets */,
+				8D802B929E58D84456AD8D4A /* Info.plist */,
+				97E12F722F7FD4EA1CD95C4C /* Trove.entitlements */,
+				D1770EC4FFA8852E606153E3 /* TroveApp.swift */,
+				4ABD93860D8766FC670764F5 /* TroveRepository.swift */,
+				4F46894E302927B253BF0492 /* TroveViewModel.swift */,
+				C72F5510F08A258DB499D703 /* Views.swift */,
+			);
+			path = TroveiOS;
+			sourceTree = "<group>";
+		};
+		60C20CE10319144D7277476E = {
+			isa = PBXGroup;
+			children = (
+				8AD8D9A47B6460AB031E03BB /* Generated */,
+				C698195D2F842825F59C2668 /* Shared */,
+				3BF8501E9E19036671E951FB /* TroveiOS */,
+				D0B170096F6E57E16603DED2 /* TroveMac */,
+				256147A40578287FF10E295B /* TroveShare */,
+				EFFD8D06C77BBA2B68B205C6 /* Frameworks */,
+				3734B4C415AB14230DA007D7 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		8AD8D9A47B6460AB031E03BB /* Generated */ = {
+			isa = PBXGroup;
+			children = (
+				655697869FD686274C0A1B09 /* trove_ffi.swift */,
+			);
+			path = Generated;
+			sourceTree = "<group>";
+		};
+		C698195D2F842825F59C2668 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				AAAD882C16A0B4790DB1C800 /* LanDiscovery.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		D0B170096F6E57E16603DED2 /* TroveMac */ = {
+			isa = PBXGroup;
+			children = (
+				8314D03BBA3D028E3D2D3464 /* Assets.xcassets */,
+				42421EEDBCF5B715ACDB1093 /* DragOut.swift */,
+				D4E876421222BD84567D7B1D /* Info.plist */,
+				011679BBBB3182FD785BB767 /* MacRepository.swift */,
+				3CEB4B1DE4EA248FA4BF98AB /* MacTheme.swift */,
+				47BCF321AA582D9FDA84F57A /* MacViewModel.swift */,
+				5F47741FB9C2E28076C1E60C /* MacViews.swift */,
+				B2EEC544CAF764334E06DC0A /* TroveMac.entitlements */,
+				D39C19498DAF8FEC870ED488 /* TroveMacApp.swift */,
+			);
+			path = TroveMac;
+			sourceTree = "<group>";
+		};
+		EFFD8D06C77BBA2B68B205C6 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				A421EF37CE912DBCD79EE4FE /* TroveCore.xcframework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		2F5659B0B96FE667AECCBC02 /* Trove */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 85F82882283F2C3018AB9C61 /* Build configuration list for PBXNativeTarget "Trove" */;
+			buildPhases = (
+				6E1E24B98DFEEB3956C11E27 /* Sources */,
+				5481830B3A979CA7DE5FA445 /* Resources */,
+				1FACCB3340D4D55F8E998A82 /* Frameworks */,
+				4CA518456351893B82E06CEC /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				56799FFC652F9D73B18EE911 /* PBXTargetDependency */,
+			);
+			name = Trove;
+			packageProductDependencies = (
+			);
+			productName = Trove;
+			productReference = D5A0CB08ED5D36E50A6FA4D8 /* Trove.app */;
+			productType = "com.apple.product-type.application";
+		};
+		8DAE722D1326EDD6F34B86F6 /* TroveShare */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 2E533DB3319C989C9C3952DA /* Build configuration list for PBXNativeTarget "TroveShare" */;
+			buildPhases = (
+				DEC243B4CBC4C84C3F31A315 /* Sources */,
+				D31ADD70A4F43736742039B0 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = TroveShare;
+			packageProductDependencies = (
+			);
+			productName = TroveShare;
+			productReference = 27076993C6B43D6D9554AD0E /* TroveShare.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		C592C79ADEAD0227817C298D /* TroveMac */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5ADA3BB494AC1B5ED5944DB0 /* Build configuration list for PBXNativeTarget "TroveMac" */;
+			buildPhases = (
+				3FBE77837934C5E53D3B35DF /* Sources */,
+				291B6BEE4A4A1CCE6F7A4FC7 /* Resources */,
+				790AF111C6B721E3BE3BF73F /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = TroveMac;
+			packageProductDependencies = (
+			);
+			productName = TroveMac;
+			productReference = B9C555CD610A8D9B51A065C1 /* TroveMac.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		C156DD33915B495E65031E46 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					2F5659B0B96FE667AECCBC02 = {
+						ProvisioningStyle = Automatic;
+					};
+					8DAE722D1326EDD6F34B86F6 = {
+						ProvisioningStyle = Automatic;
+					};
+					C592C79ADEAD0227817C298D = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 1692A3DE44C4E62183432E2E /* Build configuration list for PBXProject "Trove" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 60C20CE10319144D7277476E;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 3734B4C415AB14230DA007D7 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				2F5659B0B96FE667AECCBC02 /* Trove */,
+				8DAE722D1326EDD6F34B86F6 /* TroveShare */,
+				C592C79ADEAD0227817C298D /* TroveMac */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		291B6BEE4A4A1CCE6F7A4FC7 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D53738C3AD3BEED728AFD504 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5481830B3A979CA7DE5FA445 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9D32C0C75484511DA1CC1E16 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		3FBE77837934C5E53D3B35DF /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4810E316195CEB2C82ACBA52 /* DragOut.swift in Sources */,
+				E7D8C4D60C127AC8053D33F6 /* LanDiscovery.swift in Sources */,
+				5D2D10FE7BAC2E93F5C304CC /* MacRepository.swift in Sources */,
+				7A250398842A19B2F59FEE7D /* MacTheme.swift in Sources */,
+				135B35734E2B64A2470A1AAD /* MacViewModel.swift in Sources */,
+				2D4483A4334A9EB7B2B57C85 /* MacViews.swift in Sources */,
+				FADA4F0AED3044F873ECB920 /* TroveMacApp.swift in Sources */,
+				C2E6D4E028C296C01CD33832 /* trove_ffi.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6E1E24B98DFEEB3956C11E27 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0D4CC8A804FEEFED8101C570 /* LanDiscovery.swift in Sources */,
+				69ED4E7633BA29C20AD317B0 /* TroveApp.swift in Sources */,
+				E901AC1EC426CB127A37E7CA /* TroveRepository.swift in Sources */,
+				6B7C2947C8F89855E20BA8C3 /* TroveViewModel.swift in Sources */,
+				9A3351D8FBE3D7602E16A55E /* Views.swift in Sources */,
+				6AECEBB03B7BBAADED35C387 /* trove_ffi.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DEC243B4CBC4C84C3F31A315 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AC165672E0511C1DA173924C /* ShareViewController.swift in Sources */,
+				FF5B2F04E1626363C46491E1 /* trove_ffi.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		56799FFC652F9D73B18EE911 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 8DAE722D1326EDD6F34B86F6 /* TroveShare */;
+			targetProxy = 895ABAF0B704D6807D9C9364 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		15EFFF031A050F4D1BE7BDED /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = TroveShare/TroveShare.entitlements;
+				CURRENT_PROJECT_VERSION = 1;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited) $(SRCROOT)/../build/apple",
+					"\"../build/apple\"",
+				);
+				INFOPLIST_FILE = TroveShare/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.trove.native.share;
+				PRODUCT_NAME = TroveShare;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		387EC1D73E976D6E8973E84F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		858B9190D1F40972BA9D6044 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		876E19DDA2208E397B4B28FE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = TroveiOS/Trove.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited) $(SRCROOT)/../build/apple",
+					"\"../build/apple\"",
+				);
+				INFOPLIST_FILE = TroveiOS/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.trove.native;
+				PRODUCT_NAME = Trove;
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		B4EB5C17DEC8C7A3C3C7454F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = TroveMac/TroveMac.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited) $(SRCROOT)/../build/apple",
+					"\"../build/apple\"",
+				);
+				INFOPLIST_FILE = TroveMac/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.trove.mac;
+				PRODUCT_NAME = Trove;
+				SDKROOT = macosx;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Debug;
+		};
+		B72C030DACDBF2A822C3BEF6 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = TroveiOS/Trove.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited) $(SRCROOT)/../build/apple",
+					"\"../build/apple\"",
+				);
+				INFOPLIST_FILE = TroveiOS/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.trove.native;
+				PRODUCT_NAME = Trove;
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		C3F3F64C809030D01C9C798C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = TroveShare/TroveShare.entitlements;
+				CURRENT_PROJECT_VERSION = 1;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited) $(SRCROOT)/../build/apple",
+					"\"../build/apple\"",
+				);
+				INFOPLIST_FILE = TroveShare/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.trove.native.share;
+				PRODUCT_NAME = TroveShare;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		FD8003173811B93F2352754C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = TroveMac/TroveMac.entitlements;
+				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited) $(SRCROOT)/../build/apple",
+					"\"../build/apple\"",
+				);
+				INFOPLIST_FILE = TroveMac/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.trove.mac;
+				PRODUCT_NAME = Trove;
+				SDKROOT = macosx;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		1692A3DE44C4E62183432E2E /* Build configuration list for PBXProject "Trove" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				858B9190D1F40972BA9D6044 /* Debug */,
+				387EC1D73E976D6E8973E84F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		2E533DB3319C989C9C3952DA /* Build configuration list for PBXNativeTarget "TroveShare" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C3F3F64C809030D01C9C798C /* Debug */,
+				15EFFF031A050F4D1BE7BDED /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		5ADA3BB494AC1B5ED5944DB0 /* Build configuration list for PBXNativeTarget "TroveMac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B4EB5C17DEC8C7A3C3C7454F /* Debug */,
+				FD8003173811B93F2352754C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		85F82882283F2C3018AB9C61 /* Build configuration list for PBXNativeTarget "Trove" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B72C030DACDBF2A822C3BEF6 /* Debug */,
+				876E19DDA2208E397B4B28FE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = C156DD33915B495E65031E46 /* Project object */;
+}

@@ -1,0 +1,22 @@
+[package]
+name = "trove-core"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_bytes.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+hex.workspace = true
+base64.workspace = true
+sha2.workspace = true
+rand.workspace = true
+ed25519-dalek.workspace = true
+x25519-dalek.workspace = true
+snow.workspace = true
+ciborium.workspace = true
+mime_guess.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

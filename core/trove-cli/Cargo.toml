@@ -1,0 +1,17 @@
+[package]
+name = "trove-cli"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+trove-core = { path = "../trove-core" }
+trove-ffi = { path = "../trove-ffi" }
+clap = { version = "4", features = ["derive"] }
+tempfile.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+hex.workspace = true
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time"] }
+tokio-tungstenite = { version = "0.29", features = ["rustls-tls-webpki-roots"] }
+futures-util = "0.3"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
