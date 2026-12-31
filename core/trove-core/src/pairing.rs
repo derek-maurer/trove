@@ -179,6 +179,71 @@ impl HubPairingCode {
     }
 }
 
+/// Local-network pairing code: signed invite + the inviter's LAN TCP address.
+/// Encoded as `trove-pair:v4:<base64url cbor>` so one scan/paste is enough for
+/// a new device to reach the inviter without a Hub.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct LanPairingCode {
+    pub address: String,
+    #[serde(default)]
+    pub alternate_addresses: Vec<String>,
+    pub invite: PairingInvite,
+}
+
+impl LanPairingCode {
+    pub fn new(address: impl Into<String>, invite: PairingInvite) -> Self {
+        Self {
+            address: address.into(),
+            alternate_addresses: Vec::new(),
+            invite,
+        }
+    }
+
+    pub fn with_alternates(
+        address: impl Into<String>,
+        alternate_addresses: Vec<String>,
+        invite: PairingInvite,
+    ) -> Self {
+        Self {
+            address: address.into(),
+            alternate_addresses,
+            invite,
+        }
+    }
+
+    /// All candidate `ip:port` addresses (primary first), for multi-interface
+    /// or VPN hosts where the default route may not be the reachable LAN.
+    pub fn addresses(&self) -> Vec<String> {
+        let mut out = vec![self.address.clone()];
+        for alt in &self.alternate_addresses {
+            if !alt.is_empty() && !out.contains(alt) {
+                out.push(alt.clone());
+            }
+        }
+        out
+    }
+
+    pub fn to_code(&self) -> Result<String> {
+        use base64::engine::general_purpose::URL_SAFE_NO_PAD;
+        use base64::Engine as _;
+        let bytes = crate::codec::to_cbor(self)?;
+        Ok(format!("trove-pair:v4:{}", URL_SAFE_NO_PAD.encode(bytes)))
+    }
+
+    pub fn from_code(code: &str) -> Result<Self> {
+        use base64::engine::general_purpose::URL_SAFE_NO_PAD;
+        use base64::Engine as _;
+        let code = code.trim();
+        let encoded = code
+            .strip_prefix("trove-pair:v4:")
+            .ok_or_else(|| TroveError::InvalidData("unsupported LAN pairing code".into()))?;
+        let bytes = URL_SAFE_NO_PAD
+            .decode(encoded)
+            .map_err(|_| TroveError::InvalidData("LAN pairing code is not base64url".into()))?;
+        crate::codec::from_cbor(&bytes)
+    }
+}
+
 /// A signed snapshot of the vault's trusted-device roster, handed to a newly
 /// paired device over the authenticated pairing channel so it can verify ops
 /// from devices it has never directly met. In the native apps this is sent by
@@ -315,5 +380,31 @@ mod tests {
         );
         assert_eq!(HubPairingCode::from_code(&legacy).unwrap(), pair);
         assert!(HubPairingCode::from_code("trove-pair:v1:nope").is_err());
+    }
+
+    #[test]
+    fn lan_pairing_code_round_trips() {
+        let identity = Identity::generate();
+        let invite = PairingInvite::create(
+            &identity,
+            "My MacBook",
+            "vault123",
+            "My Trove",
+            now_millis(),
+            INVITE_DEFAULT_TTL_MS,
+        )
+        .unwrap();
+        let pair = LanPairingCode::with_alternates(
+            "192.168.1.20:47822",
+            vec!["10.0.0.5:47822".into()],
+            invite.clone(),
+        );
+        let code = pair.to_code().unwrap();
+        assert!(code.starts_with("trove-pair:v4:"));
+        let decoded = LanPairingCode::from_code(&code).unwrap();
+        assert_eq!(decoded.address, "192.168.1.20:47822");
+        assert_eq!(decoded.addresses().len(), 2);
+        assert_eq!(decoded.invite, invite);
+        assert!(LanPairingCode::from_code("trove-pair:v3:nope").is_err());
     }
 }

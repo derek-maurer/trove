@@ -167,6 +167,7 @@ trove/
 3. Both display a short matching code derived from the handshake transcript; inviter confirms the new device's name and platform; new device accepts.
 4. Inviter appends a signed `device.paired` op with the new device's public keys. Both store each other as trusted. The new device then pulls the ledger, snapshot, and blobs.
 5. No camera? Both devices on the same LAN can show a short code and pair by confirmation.
+6. **Implemented LAN (no-Hub) variant:** the inviter creates a signed, expiring `trove-pair:v4:<base64url cbor>` invite (signed `PairingInvite` + ephemeral LAN `ip:port` and alternate interface addresses) shown as QR/code. The joiner connects over Noise XX pinning the inviter key from the signed invite, sends its `DevicePublic`; both display the same 6-digit safety code (derived from the invite nonce); the inviter explicitly approves/declines; approval appends `device.paired`, sends the signed `TrustBundle`, and runs the initial peer sync over the same connection. Pending invites are persisted (`pending_invites.json`) and sessions are cancellable.
 
 **Revocation:** a trusted device appends `device.revoked` for a lost device. Other trusted devices refuse new handshakes with it and ignore its ops after the revocation point. Already-downloaded data cannot be un-learned from a stolen device; optional vault re-keying / remote wipe is a later enhancement, not a v1 claim.
 

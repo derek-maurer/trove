@@ -784,5 +784,9 @@ async fn text_and_link_notes_preview_in_detail() {
     let detail = body_string(send(&app, get(&format!("/files/{hash}"), Some(&cookie))).await).await;
     assert!(detail.contains("preview-text"), "detail missing text preview: {detail}");
     assert!(detail.contains("https://example.com/article"));
+    assert!(
+        detail.contains("href=\"https://example.com/article\""),
+        "link note URL is not clickable: {detail}"
+    );
 }
 

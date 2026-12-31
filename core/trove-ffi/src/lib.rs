@@ -4,6 +4,8 @@ mod hub_client;
 mod lan;
 mod lock;
 
+pub use lan::LanPairingSession;
+
 use std::path::Path;
 use std::sync::Mutex;
 use trove_core::policy::{FilePreference as CorePreference, SyncMode as CoreMode, SyncPolicy};
@@ -40,6 +42,29 @@ pub struct LanAnnouncement {
     pub device_name: String,
     pub files: Vec<String>,
     pub at: u64,
+}
+
+#[derive(Clone, Debug, uniffi::Record)]
+pub struct LanPairingRequest {
+    pub device_id: String,
+    pub name: String,
+    pub platform: String,
+    pub safety_code: String,
+}
+
+#[derive(Clone, Debug, uniffi::Record)]
+pub struct LanPairingResult {
+    pub vault_id: String,
+    pub vault_name: String,
+    pub peer_device_id: String,
+    pub peer_name: String,
+    pub peer_platform: String,
+    pub files_total: u32,
+    pub files_local: u32,
+    pub ops_out: u32,
+    pub ops_in: u32,
+    pub blobs_received: u32,
+    pub blobs_sent: u32,
 }
 
 #[derive(Clone, Debug, uniffi::Record)]
@@ -567,6 +592,35 @@ pub async fn lan_serve_peer(
     timeout_secs: u64,
 ) -> Result<PeerSyncSummary, FfiError> {
     lan::serve_peer(&data_dir, &bind_address, timeout_secs).await
+}
+
+/// Start an interactive Hub-less LAN pairing session: binds an ephemeral LAN
+/// port, creates the `trove-pair:v4:…` code, and returns a session whose
+/// `wait_for_request` / `approve` / `deny` / `cancel` methods drive pairing.
+#[uniffi::export]
+pub fn lan_pairing_start(
+    data_dir: String,
+    ttl_secs: u64,
+) -> Result<std::sync::Arc<LanPairingSession>, FfiError> {
+    lan::start_pairing(&data_dir, ttl_secs)
+}
+
+/// Safety code shown on the joining device for a `trove-pair:v4:…` code.
+#[uniffi::export]
+pub fn lan_pairing_code_safety(code: String) -> Result<String, FfiError> {
+    lan::pairing_code_safety(&code)
+}
+
+/// Join a nearby device's vault using its `trove-pair:v4:…` LAN pairing code.
+#[uniffi::export(async_runtime = "tokio")]
+pub async fn lan_pairing_join(
+    data_dir: String,
+    code: String,
+    name: String,
+    platform: String,
+    timeout_secs: u64,
+) -> Result<LanPairingResult, FfiError> {
+    lan::join_pairing(&data_dir, &code, &name, &platform, timeout_secs).await
 }
 
 /// Broadcast a signed `files.added` LAN announcement (hash-only; receivers

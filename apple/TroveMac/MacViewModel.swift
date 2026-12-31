@@ -20,6 +20,7 @@ final class MacViewModel: ObservableObject {
     @Published var needsOnboarding = false
     @Published var pairing = false
     @Published var pairingError: String?
+    @Published var pairingSafetyCode: String?
     @Published var adopting = false
     @Published var adoptError: String?
     @Published var vaultId: String?
@@ -39,6 +40,13 @@ final class MacViewModel: ObservableObject {
     @Published var lanEnabled = false
     @Published var lanStatus: String?
     @Published var lanPeers: [LanPeer] = []
+    @Published var lanPairingCode: String?
+    @Published var lanPairingAddress: String?
+    @Published var lanPairing = false
+    @Published var lanPairingRequest: LanPairingRequest?
+    @Published var lanPairingError: String?
+    @Published var lanPairingMessage: String?
+    private var lanPairingSession: LanPairingSession?
     @Published private(set) var unseenCount = 0
     @Published var chimeEnabled = true
 
@@ -212,6 +220,10 @@ final class MacViewModel: ObservableObject {
         devices.filter { !$0.revoked }
     }
 
+    var hasTrustedPeers: Bool {
+        trustedDevices.contains { !$0.isSelf }
+    }
+
     var removedDevices: [DeviceSummary] {
         devices.filter { $0.revoked }
     }
@@ -322,6 +334,8 @@ final class MacViewModel: ObservableObject {
         refresh()
         if repo.hubUrl() != nil {
             syncNow()
+        } else if let peer = nearbyPeers.first {
+            syncWithLanPeer(peer)
         }
     }
 
@@ -336,6 +350,11 @@ final class MacViewModel: ObservableObject {
     func pair(code: String) {
         let trimmed = code.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !pairing, !trimmed.isEmpty else { return }
+        if trimmed.hasPrefix("trove-pair:v4:") {
+            pairingSafetyCode = try? lanPairingCodeSafety(code: trimmed)
+            pairNearby(code: trimmed)
+            return
+        }
         pairing = true
         pairingError = nil
         Task {
@@ -351,6 +370,126 @@ final class MacViewModel: ObservableObject {
                 pairingError = error.localizedDescription
             }
         }
+    }
+
+    /// Join a nearby device's vault using its LAN pairing code — no Hub needed.
+    private func pairNearby(code: String) {
+        pairing = true
+        pairingError = nil
+        Task {
+            do {
+                let result = try await lanPairingJoin(
+                    dataDir: repo.dataDir,
+                    code: code,
+                    name: deviceName,
+                    platform: "macos",
+                    timeoutSecs: 120
+                )
+                _ = try? repo.openExisting()
+                pairing = false
+                pairingSafetyCode = nil
+                needsOnboarding = false
+                refresh()
+                lanPairingMessage = "Joined \(result.vaultName) — paired with \(result.peerName)"
+                showBanner("Joined \(result.vaultName)")
+                setLanEnabled(true)
+                syncNow()
+            } catch {
+                pairing = false
+                pairingSafetyCode = nil
+                pairingError = error.localizedDescription
+            }
+        }
+    }
+
+    /// Create a one-time LAN pairing code and wait for a nearby device to request pairing.
+    func createLanPairingInvite() {
+        guard vault != nil, !lanPairing else { return }
+        do {
+            let session = try lanPairingStart(dataDir: repo.dataDir, ttlSecs: 180)
+            lanPairingSession = session
+            lanPairingCode = session.code()
+            lanPairingAddress = session.address()
+            lanPairingRequest = nil
+            lanPairingError = nil
+            lanPairingMessage = nil
+            lanPairing = true
+            Task {
+                do {
+                    let request = try await session.waitForRequest(timeoutSecs: 240)
+                    lanPairingRequest = request
+                } catch {
+                    guard lanPairingSession === session else { return }
+                    lanPairing = false
+                    lanPairingCode = nil
+                    lanPairingAddress = nil
+                    lanPairingSession = nil
+                    let message = error.localizedDescription
+                    if !message.lowercased().contains("cancelled") {
+                        lanPairingError = message
+                    }
+                }
+            }
+        } catch {
+            lanPairingError = error.localizedDescription
+        }
+    }
+
+    func approveLanPairing() {
+        guard let session = lanPairingSession, let request = lanPairingRequest else { return }
+        lanPairingRequest = nil
+        Task {
+            do {
+                let result = try await session.approve()
+                _ = try? repo.openExisting()
+                refresh()
+                previewCache.removeAll()
+                lanPairingSession = nil
+                lanPairing = false
+                lanPairingCode = nil
+                lanPairingAddress = nil
+                lanPairingMessage = "Paired with \(result.peerName) — \(result.filesLocal) of \(result.filesTotal) files synced"
+                showBanner("Paired with \(request.name)")
+                setLanEnabled(true)
+            } catch {
+                lanPairingSession = nil
+                lanPairing = false
+                lanPairingCode = nil
+                lanPairingAddress = nil
+                lanPairingError = error.localizedDescription
+            }
+        }
+    }
+
+    func denyLanPairing() {
+        guard let session = lanPairingSession else { return }
+        lanPairingRequest = nil
+        Task {
+            try? await session.deny()
+            try? await session.cancel()
+            lanPairingSession = nil
+            lanPairing = false
+            lanPairingCode = nil
+            lanPairingAddress = nil
+            lanPairingMessage = "Pairing request declined"
+        }
+    }
+
+    func cancelLanPairing() {
+        guard lanPairing || lanPairingCode != nil else { return }
+        let session = lanPairingSession
+        lanPairingSession = nil
+        lanPairing = false
+        lanPairingCode = nil
+        lanPairingAddress = nil
+        lanPairingRequest = nil
+        lanPairingError = nil
+        Task { try? await session?.cancel() }
+    }
+
+    func dismissLanPairing() {
+        lanPairingMessage = nil
+        lanPairingError = nil
     }
 
     func adoptIntoHub(code: String) {
@@ -390,8 +529,12 @@ final class MacViewModel: ObservableObject {
     func syncNow() {
         guard vault != nil, !syncing else { return }
         guard repo.hubUrl() != nil else {
-            syncMessage = "Local only — pair with a Hub to sync"
-            syncError = nil
+            if let peer = nearbyPeers.first {
+                syncWithLanPeer(peer)
+            } else {
+                syncMessage = "Local only — pair a device over LAN or a Hub to sync"
+                syncError = nil
+            }
             return
         }
         syncing = true
@@ -571,6 +714,20 @@ final class MacViewModel: ObservableObject {
     func textPreview(for file: FileSummary) -> String? {
         guard let vault else { return nil }
         return repo.textPreview(vault, for: file)
+    }
+
+    func linkURL(for file: FileSummary) -> URL? {
+        guard let vault else { return nil }
+        return repo.linkURL(vault, for: file)
+    }
+
+    /// Open a link note in the default browser. Returns false when the file
+    /// has no http(s) link (callers fall back to selecting the file).
+    @discardableResult
+    func openLink(for file: FileSummary) -> Bool {
+        guard let url = linkURL(for: file) else { return false }
+        NSWorkspace.shared.open(url)
+        return true
     }
 
     func shareURL(for file: FileSummary) -> URL? {

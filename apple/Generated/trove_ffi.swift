@@ -624,6 +624,259 @@ fileprivate struct FfiConverterData: FfiConverterRustBuffer {
 
 
 /**
+ * Interactive Hub-less LAN pairing session on the inviter side:
+ * `lan_pairing_start` creates a signed invite + binds an ephemeral LAN port;
+ * the UI shows the code, `wait_for_request` returns the pending device details
+ * + safety code, then `approve`, `deny`, or `cancel` completes the session.
+ */
+public protocol LanPairingSessionProtocol: AnyObject, Sendable {
+    
+    func address()  -> String
+    
+    /**
+     * Trust the pending device, send the signed trust bundle, and run the
+     * initial peer sync over the same encrypted connection.
+     */
+    func approve() async throws  -> LanPairingResult
+    
+    /**
+     * Stop listening / drop any pending connection and invalidate the session.
+     */
+    func cancel() async throws 
+    
+    func code()  -> String
+    
+    /**
+     * Decline the pending pairing request.
+     */
+    func deny() async throws 
+    
+    func expiresAt()  -> UInt64
+    
+    /**
+     * Wait for a nearby device to connect and redeem the invite. Returns the
+     * device's claimed name/platform and the handshake safety code for the
+     * user to confirm before approving.
+     */
+    func waitForRequest(timeoutSecs: UInt64) async throws  -> LanPairingRequest
+    
+}
+/**
+ * Interactive Hub-less LAN pairing session on the inviter side:
+ * `lan_pairing_start` creates a signed invite + binds an ephemeral LAN port;
+ * the UI shows the code, `wait_for_request` returns the pending device details
+ * + safety code, then `approve`, `deny`, or `cancel` completes the session.
+ */
+open class LanPairingSession: LanPairingSessionProtocol, @unchecked Sendable {
+    fileprivate let handle: UInt64
+
+    /// Used to instantiate a [FFIObject] without an actual handle, for fakes in tests, mostly.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public struct NoHandle {
+        public init() {}
+    }
+
+    // TODO: We'd like this to be `private` but for Swifty reasons,
+    // we can't implement `FfiConverter` without making this `required` and we can't
+    // make it `required` without making it `public`.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    required public init(unsafeFromHandle handle: UInt64) {
+        self.handle = handle
+    }
+
+    // This constructor can be used to instantiate a fake object.
+    // - Parameter noHandle: Placeholder value so we can have a constructor separate from the default empty one that may be implemented for classes extending [FFIObject].
+    //
+    // - Warning:
+    //     Any object instantiated with this constructor cannot be passed to an actual Rust-backed object. Since there isn't a backing handle the FFI lower functions will crash.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public init(noHandle: NoHandle) {
+        self.handle = 0
+    }
+
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public func uniffiCloneHandle() -> UInt64 {
+        return try! rustCall { uniffi_trove_ffi_fn_clone_lanpairingsession(self.handle, $0) }
+    }
+    // No primary constructor declared for this class.
+
+    deinit {
+        if handle == 0 {
+            // Mock objects have handle=0 don't try to free them
+            return
+        }
+
+        try! rustCall { uniffi_trove_ffi_fn_free_lanpairingsession(handle, $0) }
+    }
+
+    
+
+    
+open func address() -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_trove_ffi_fn_method_lanpairingsession_address(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Trust the pending device, send the signed trust bundle, and run the
+     * initial peer sync over the same encrypted connection.
+     */
+open func approve()async throws  -> LanPairingResult  {
+    return
+        try  await uniffiRustCallAsync(
+            rustFutureFunc: {
+                uniffi_trove_ffi_fn_method_lanpairingsession_approve(
+                        self.uniffiCloneHandle()
+                )
+            },
+            pollFunc: ffi_trove_ffi_rust_future_poll_rust_buffer,
+            completeFunc: ffi_trove_ffi_rust_future_complete_rust_buffer,
+            freeFunc: ffi_trove_ffi_rust_future_free_rust_buffer,
+            liftFunc: FfiConverterTypeLanPairingResult_lift,
+            errorHandler: FfiConverterTypeFfiError_lift
+        )
+}
+    
+    /**
+     * Stop listening / drop any pending connection and invalidate the session.
+     */
+open func cancel()async throws   {
+    return
+        try  await uniffiRustCallAsync(
+            rustFutureFunc: {
+                uniffi_trove_ffi_fn_method_lanpairingsession_cancel(
+                        self.uniffiCloneHandle()
+                )
+            },
+            pollFunc: ffi_trove_ffi_rust_future_poll_void,
+            completeFunc: ffi_trove_ffi_rust_future_complete_void,
+            freeFunc: ffi_trove_ffi_rust_future_free_void,
+            liftFunc: { $0 },
+            errorHandler: FfiConverterTypeFfiError_lift
+        )
+}
+    
+open func code() -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_trove_ffi_fn_method_lanpairingsession_code(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Decline the pending pairing request.
+     */
+open func deny()async throws   {
+    return
+        try  await uniffiRustCallAsync(
+            rustFutureFunc: {
+                uniffi_trove_ffi_fn_method_lanpairingsession_deny(
+                        self.uniffiCloneHandle()
+                )
+            },
+            pollFunc: ffi_trove_ffi_rust_future_poll_void,
+            completeFunc: ffi_trove_ffi_rust_future_complete_void,
+            freeFunc: ffi_trove_ffi_rust_future_free_void,
+            liftFunc: { $0 },
+            errorHandler: FfiConverterTypeFfiError_lift
+        )
+}
+    
+open func expiresAt() -> UInt64  {
+    return try!  FfiConverterUInt64.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_trove_ffi_fn_method_lanpairingsession_expires_at(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Wait for a nearby device to connect and redeem the invite. Returns the
+     * device's claimed name/platform and the handshake safety code for the
+     * user to confirm before approving.
+     */
+open func waitForRequest(timeoutSecs: UInt64)async throws  -> LanPairingRequest  {
+    return
+        try  await uniffiRustCallAsync(
+            rustFutureFunc: {
+                uniffi_trove_ffi_fn_method_lanpairingsession_wait_for_request(
+                        self.uniffiCloneHandle(),FfiConverterUInt64.lower(timeoutSecs)
+                )
+            },
+            pollFunc: ffi_trove_ffi_rust_future_poll_rust_buffer,
+            completeFunc: ffi_trove_ffi_rust_future_complete_rust_buffer,
+            freeFunc: ffi_trove_ffi_rust_future_free_rust_buffer,
+            liftFunc: FfiConverterTypeLanPairingRequest_lift,
+            errorHandler: FfiConverterTypeFfiError_lift
+        )
+}
+    
+
+    
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeLanPairingSession: FfiConverter {
+    typealias FfiType = UInt64
+    typealias SwiftType = LanPairingSession
+
+    public static func lift(_ handle: UInt64) throws -> LanPairingSession {
+        return LanPairingSession(unsafeFromHandle: handle)
+    }
+
+    public static func lower(_ value: LanPairingSession) -> UInt64 {
+        return value.uniffiCloneHandle()
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> LanPairingSession {
+        let handle: UInt64 = try readInt(&buf)
+        return try lift(handle)
+    }
+
+    public static func write(_ value: LanPairingSession, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLanPairingSession_lift(_ handle: UInt64) throws -> LanPairingSession {
+    return try FfiConverterTypeLanPairingSession.lift(handle)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeLanPairingSession_lower(_ value: LanPairingSession) -> UInt64 {
+    return FfiConverterTypeLanPairingSession.lower(value)
+}
+
+
+
+
+
+
+/**
  * Mobile/native handle over a Trove vault. All calls lock the vault for the
  * duration of the operation; shells should call import/export off the main
  * thread. Future iterations will add async sync + change subscriptions.
@@ -1532,6 +1785,158 @@ public func FfiConverterTypeLanAnnouncement_lift(_ buf: RustBuffer) throws -> La
 }
 
 
+public struct LanPairingRequest: Equatable, Hashable {
+    public var deviceId: String
+    public var name: String
+    public var platform: String
+    public var safetyCode: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(deviceId: String, name: String, platform: String, safetyCode: String) {
+        self.deviceId = deviceId
+        self.name = name
+        self.platform = platform
+        self.safetyCode = safetyCode
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension LanPairingRequest: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeLanPairingRequest: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> LanPairingRequest {
+        return
+            try LanPairingRequest(
+                deviceId: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                platform: FfiConverterString.read(from: &buf), 
+                safetyCode: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: LanPairingRequest, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.deviceId, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterString.write(value.platform, into: &buf)
+        FfiConverterString.write(value.safetyCode, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLanPairingRequest_lift(_ buf: RustBuffer) throws -> LanPairingRequest {
+    return try FfiConverterTypeLanPairingRequest.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeLanPairingRequest_lower(_ value: LanPairingRequest) -> RustBuffer {
+    return FfiConverterTypeLanPairingRequest.lower(value)
+}
+
+
+public struct LanPairingResult: Equatable, Hashable {
+    public var vaultId: String
+    public var vaultName: String
+    public var peerDeviceId: String
+    public var peerName: String
+    public var peerPlatform: String
+    public var filesTotal: UInt32
+    public var filesLocal: UInt32
+    public var opsOut: UInt32
+    public var opsIn: UInt32
+    public var blobsReceived: UInt32
+    public var blobsSent: UInt32
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(vaultId: String, vaultName: String, peerDeviceId: String, peerName: String, peerPlatform: String, filesTotal: UInt32, filesLocal: UInt32, opsOut: UInt32, opsIn: UInt32, blobsReceived: UInt32, blobsSent: UInt32) {
+        self.vaultId = vaultId
+        self.vaultName = vaultName
+        self.peerDeviceId = peerDeviceId
+        self.peerName = peerName
+        self.peerPlatform = peerPlatform
+        self.filesTotal = filesTotal
+        self.filesLocal = filesLocal
+        self.opsOut = opsOut
+        self.opsIn = opsIn
+        self.blobsReceived = blobsReceived
+        self.blobsSent = blobsSent
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension LanPairingResult: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeLanPairingResult: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> LanPairingResult {
+        return
+            try LanPairingResult(
+                vaultId: FfiConverterString.read(from: &buf), 
+                vaultName: FfiConverterString.read(from: &buf), 
+                peerDeviceId: FfiConverterString.read(from: &buf), 
+                peerName: FfiConverterString.read(from: &buf), 
+                peerPlatform: FfiConverterString.read(from: &buf), 
+                filesTotal: FfiConverterUInt32.read(from: &buf), 
+                filesLocal: FfiConverterUInt32.read(from: &buf), 
+                opsOut: FfiConverterUInt32.read(from: &buf), 
+                opsIn: FfiConverterUInt32.read(from: &buf), 
+                blobsReceived: FfiConverterUInt32.read(from: &buf), 
+                blobsSent: FfiConverterUInt32.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: LanPairingResult, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.vaultId, into: &buf)
+        FfiConverterString.write(value.vaultName, into: &buf)
+        FfiConverterString.write(value.peerDeviceId, into: &buf)
+        FfiConverterString.write(value.peerName, into: &buf)
+        FfiConverterString.write(value.peerPlatform, into: &buf)
+        FfiConverterUInt32.write(value.filesTotal, into: &buf)
+        FfiConverterUInt32.write(value.filesLocal, into: &buf)
+        FfiConverterUInt32.write(value.opsOut, into: &buf)
+        FfiConverterUInt32.write(value.opsIn, into: &buf)
+        FfiConverterUInt32.write(value.blobsReceived, into: &buf)
+        FfiConverterUInt32.write(value.blobsSent, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLanPairingResult_lift(_ buf: RustBuffer) throws -> LanPairingResult {
+    return try FfiConverterTypeLanPairingResult.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeLanPairingResult_lower(_ value: LanPairingResult) -> RustBuffer {
+    return FfiConverterTypeLanPairingResult.lower(value)
+}
+
+
 public struct PeerSyncSummary: Equatable, Hashable {
     public var peerDeviceId: String
     public var peerName: String
@@ -2390,6 +2795,48 @@ public func lanAnnounceFiles(dataDir: String, files: [String], port: UInt16)asyn
         )
 }
 /**
+ * Safety code shown on the joining device for a `trove-pair:v4:…` code.
+ */
+public func lanPairingCodeSafety(code: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeFfiError_lift) {
+        uniffiCallStatus in
+    uniffi_trove_ffi_fn_func_lan_pairing_code_safety(
+        FfiConverterString.lower(code),uniffiCallStatus
+    )
+})
+}
+/**
+ * Join a nearby device's vault using its `trove-pair:v4:…` LAN pairing code.
+ */
+public func lanPairingJoin(dataDir: String, code: String, name: String, platform: String, timeoutSecs: UInt64)async throws  -> LanPairingResult  {
+    return
+        try  await uniffiRustCallAsync(
+            rustFutureFunc: {
+                uniffi_trove_ffi_fn_func_lan_pairing_join(FfiConverterString.lower(dataDir),FfiConverterString.lower(code),FfiConverterString.lower(name),FfiConverterString.lower(platform),FfiConverterUInt64.lower(timeoutSecs)
+                )
+            },
+            pollFunc: ffi_trove_ffi_rust_future_poll_rust_buffer,
+            completeFunc: ffi_trove_ffi_rust_future_complete_rust_buffer,
+            freeFunc: ffi_trove_ffi_rust_future_free_rust_buffer,
+            liftFunc: FfiConverterTypeLanPairingResult_lift,
+            errorHandler: FfiConverterTypeFfiError_lift
+        )
+}
+/**
+ * Start an interactive Hub-less LAN pairing session: binds an ephemeral LAN
+ * port, creates the `trove-pair:v4:…` code, and returns a session whose
+ * `wait_for_request` / `approve` / `deny` / `cancel` methods drive pairing.
+ */
+public func lanPairingStart(dataDir: String, ttlSecs: UInt64)throws  -> LanPairingSession  {
+    return try  FfiConverterTypeLanPairingSession_lift(try rustCallWithError(FfiConverterTypeFfiError_lift) {
+        uniffiCallStatus in
+    uniffi_trove_ffi_fn_func_lan_pairing_start(
+        FfiConverterString.lower(dataDir),
+        FfiConverterUInt64.lower(ttlSecs),uniffiCallStatus
+    )
+})
+}
+/**
  * Listen on a LAN TCP address (`ip:port`) and serve one paired device sync,
  * then return.
  */
@@ -2527,6 +2974,15 @@ private let initializationResult: InitializationResult = {
     if (uniffi_trove_ffi_checksum_func_lan_announce_files() != 48598) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_trove_ffi_checksum_func_lan_pairing_code_safety() != 49646) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_trove_ffi_checksum_func_lan_pairing_join() != 56660) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_trove_ffi_checksum_func_lan_pairing_start() != 22438) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_trove_ffi_checksum_func_lan_serve_peer() != 19284) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -2624,6 +3080,27 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_trove_ffi_checksum_method_trovevault_vault_name() != 1266) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_trove_ffi_checksum_method_lanpairingsession_address() != 23323) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_trove_ffi_checksum_method_lanpairingsession_approve() != 21932) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_trove_ffi_checksum_method_lanpairingsession_cancel() != 27755) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_trove_ffi_checksum_method_lanpairingsession_code() != 35246) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_trove_ffi_checksum_method_lanpairingsession_deny() != 25536) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_trove_ffi_checksum_method_lanpairingsession_expires_at() != 51419) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_trove_ffi_checksum_method_lanpairingsession_wait_for_request() != 48594) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_trove_ffi_checksum_constructor_trovevault_create() != 31021) {

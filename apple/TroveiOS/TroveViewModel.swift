@@ -7,10 +7,12 @@ final class TroveViewModel: ObservableObject {
     @Published var needsOnboarding = false
     @Published var pairing = false
     @Published var pairingError: String?
+    @Published var pairingSafetyCode: String?
     @Published var adopting = false
     @Published var adoptError: String?
     @Published var vaultId: String?
     @Published var hubUrl: String?
+    var hasTrustedPeers: Bool { devices.contains { !$0.isSelf && !$0.revoked } }
     @Published var files: [FileSummary] = []
     @Published var devices: [DeviceSummary] = []
     @Published var selectedFile: FileSummary?
@@ -23,6 +25,13 @@ final class TroveViewModel: ObservableObject {
     @Published var lanEnabled = false
     @Published var lanStatus: String?
     @Published var lanPeers: [LanPeer] = []
+    @Published var lanPairingCode: String?
+    @Published var lanPairingAddress: String?
+    @Published var lanPairing = false
+    @Published var lanPairingRequest: LanPairingRequest?
+    @Published var lanPairingError: String?
+    @Published var lanPairingMessage: String?
+    private var lanPairingSession: LanPairingSession?
 
     let deviceName: String
     let lanPort: UInt16 = 47820
@@ -141,12 +150,18 @@ final class TroveViewModel: ObservableObject {
     }
 
     func pair(code: String) {
-        guard !pairing, !code.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        let trimmed = code.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !pairing, !trimmed.isEmpty else { return }
+        if trimmed.hasPrefix("trove-pair:v4:") {
+            pairingSafetyCode = try? lanPairingCodeSafety(code: trimmed)
+            pairNearby(code: trimmed)
+            return
+        }
         pairing = true
         pairingError = nil
         Task {
             do {
-                _ = try await repo.pair(code: code)
+                _ = try await repo.pair(code: trimmed)
                 _ = try repo.openExisting()
                 pairing = false
                 needsOnboarding = false
@@ -157,6 +172,120 @@ final class TroveViewModel: ObservableObject {
                 pairingError = error.localizedDescription
             }
         }
+    }
+
+    /// Join a nearby device's vault using its LAN pairing code — no Hub needed.
+    private func pairNearby(code: String) {
+        pairing = true
+        pairingError = nil
+        Task {
+            do {
+                let result = try await lanPairingJoin(
+                    dataDir: repo.dataDir,
+                    code: code,
+                    name: deviceName,
+                    platform: "ios",
+                    timeoutSecs: 120
+                )
+                _ = try? repo.openExisting()
+                pairing = false
+                pairingSafetyCode = nil
+                needsOnboarding = false
+                refresh()
+                lanPairingMessage = "Joined \(result.vaultName) — paired with \(result.peerName)"
+                syncMessage = lanPairingMessage
+                setLanEnabled(true)
+            } catch {
+                pairing = false
+                pairingSafetyCode = nil
+                pairingError = error.localizedDescription
+            }
+        }
+    }
+
+    /// Create a one-time LAN pairing code and wait for a nearby device to request pairing.
+    func createLanPairingInvite() {
+        guard vault != nil, !lanPairing else { return }
+        do {
+            let session = try lanPairingStart(dataDir: repo.dataDir, ttlSecs: 180)
+            lanPairingSession = session
+            lanPairingCode = session.code()
+            lanPairingAddress = session.address()
+            lanPairingRequest = nil
+            lanPairingError = nil
+            lanPairingMessage = nil
+            lanPairing = true
+            Task {
+                do {
+                    let request = try await session.waitForRequest(timeoutSecs: 240)
+                    lanPairingRequest = request
+                } catch {
+                    guard lanPairingSession === session else { return }
+                    lanPairing = false
+                    lanPairingCode = nil
+                    lanPairingAddress = nil
+                    lanPairingSession = nil
+                    let message = error.localizedDescription
+                    if !message.lowercased().contains("cancelled") {
+                        lanPairingError = message
+                    }
+                }
+            }
+        } catch {
+            lanPairingError = error.localizedDescription
+        }
+    }
+
+    func approveLanPairing() {
+        guard let session = lanPairingSession, let request = lanPairingRequest else { return }
+        lanPairingRequest = nil
+        Task {
+            do {
+                let result = try await session.approve()
+                _ = try? repo.openExisting()
+                refresh()
+                previewCache.removeAll()
+                lanPairingSession = nil
+                lanPairing = false
+                lanPairingCode = nil
+                lanPairingAddress = nil
+                lanPairingMessage = "Paired with \(result.peerName) — \(result.filesLocal) of \(result.filesTotal) files synced"
+                syncMessage = "Paired with \(request.name)"
+                setLanEnabled(true)
+            } catch {
+                lanPairingSession = nil
+                lanPairing = false
+                lanPairingCode = nil
+                lanPairingAddress = nil
+                lanPairingError = error.localizedDescription
+            }
+        }
+    }
+
+    func denyLanPairing() {
+        guard let session = lanPairingSession else { return }
+        lanPairingRequest = nil
+        Task {
+            try? await session.deny()
+            try? await session.cancel()
+            lanPairingSession = nil
+            lanPairing = false
+            lanPairingCode = nil
+            lanPairingAddress = nil
+            lanPairingMessage = "Pairing request declined"
+        }
+    }
+
+    func cancelLanPairing() {
+        guard lanPairing || lanPairingCode != nil else { return }
+        let session = lanPairingSession
+        lanPairingSession = nil
+        lanPairing = false
+        lanPairingCode = nil
+        lanPairingAddress = nil
+        lanPairingRequest = nil
+        lanPairingError = nil
+        Task { try? await session?.cancel() }
     }
 
     func clearPairingError() {
@@ -174,14 +303,20 @@ final class TroveViewModel: ObservableObject {
         refresh()
         if repo.hubUrl() != nil {
             syncNow()
+        } else if let peer = nearbyPeers.first {
+            syncWithLanPeer(peer)
         }
     }
 
     func syncNow() {
         guard vault != nil, !syncing else { return }
         guard repo.hubUrl() != nil else {
-            syncMessage = "Local only — pair with a Hub to sync"
-            syncError = nil
+            if let peer = nearbyPeers.first {
+                syncWithLanPeer(peer)
+            } else {
+                syncMessage = "Local only — pair a device over LAN or a Hub to sync"
+                syncError = nil
+            }
             return
         }
         syncing = true
@@ -365,6 +500,11 @@ final class TroveViewModel: ObservableObject {
     func textPreview(for file: FileSummary) -> String? {
         guard let vault else { return nil }
         return repo.textPreview(vault, for: file)
+    }
+
+    func linkURL(for file: FileSummary) -> URL? {
+        guard let vault else { return nil }
+        return repo.linkURL(vault, for: file)
     }
 
     func toggleStar(_ file: FileSummary) {

@@ -4,7 +4,7 @@ Native Kotlin + Jetpack Compose (Material 3) client. Package `dev.trove.app`, mi
 
 ## What works
 
-- **Onboarding / pairing:** tap **Scan QR code** and point the camera at the QR on Hub → Devices → Create pairing code (or paste the `trove-pair:v3:…` text code). Scan starts pairing automatically; approve the phone in the Hub's **Waiting for approval** list and it receives the signed trust bundle. Scanner uses CameraX + ZXing (no Play Services), handles rotated frames, and accepts legacy `v2` hex codes too.
+- **Onboarding / pairing:** tap **Scan QR code** and point the camera at the QR on Hub → Devices → Create pairing code (or paste the `trove-pair:v3:…` text code); approve the phone in the Hub's **Waiting for approval** list. Hub-less: on another device open **Devices → Pair nearby device (no Hub)** and scan/paste its `trove-pair:v4:…` LAN code — both sides show a 6-digit safety code, the inviter approves the request, and the phone joins the vault, receives the signed trust bundle, and syncs directly over LAN. Scanner uses CameraX + ZXing (no Play Services), handles rotated frames, and accepts legacy `v2` hex codes too.
 - **Library:** syncs the ledger + allowed blobs from the Hub via the shared Rust core (`syncVaultWithHub`), shows the 2-column card grid with real image thumbnails (for local images), category badges, tags, stars, and "On Hub" markers for metadata-only files.
 - **Devices:** Hub connection + sync status, Sync now, vault/device info, trusted-device list, Nearby (LAN) card.
 - **Settings:** storage/backup note, sharing hint, version/core info.

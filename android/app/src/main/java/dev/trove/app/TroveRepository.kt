@@ -17,7 +17,12 @@ import uniffi.trove_ffi.DeviceSummary
 import uniffi.trove_ffi.FileSummary
 import uniffi.trove_ffi.HubPairingResult
 import uniffi.trove_ffi.HubSyncSummary
+import uniffi.trove_ffi.LanPairingResult
+import uniffi.trove_ffi.LanPairingSession
 import uniffi.trove_ffi.TroveVault
+import uniffi.trove_ffi.lanPairingCodeSafety as rustLanPairingCodeSafety
+import uniffi.trove_ffi.lanPairingJoin as rustLanPairingJoin
+import uniffi.trove_ffi.lanPairingStart as rustLanPairingStart
 import uniffi.trove_ffi.adoptVaultIntoHub as rustAdoptVaultIntoHub
 import uniffi.trove_ffi.hubUrlForVault as rustHubUrlForVault
 import uniffi.trove_ffi.LanAnnouncement
@@ -81,6 +86,14 @@ class TroveRepository(context: Context) {
         withContext(Dispatchers.IO) {
             rustAdoptVaultIntoHub(dataDir, code.trim(), deviceName, "android", timeoutSecs)
         }
+
+    fun lanPairingCodeSafety(code: String): String = rustLanPairingCodeSafety(code.trim())
+
+    fun lanPairingStart(ttlSecs: ULong = 180u): LanPairingSession =
+        rustLanPairingStart(dataDir, ttlSecs)
+
+    suspend fun lanPairingJoin(code: String, name: String, timeoutSecs: ULong = 120u): LanPairingResult =
+        withContext(Dispatchers.IO) { rustLanPairingJoin(dataDir, code.trim(), name, "android", timeoutSecs) }
 
     suspend fun lanServePeer(bindAddress: String, timeoutSecs: ULong = 600u) =
         withContext(Dispatchers.IO) {
@@ -434,7 +447,7 @@ class TroveRepository(context: Context) {
         return cleaned.take(160)
     }
 
-    private companion object {
+    companion object {
         const val THUMB_WIDTH = 1080
         const val THUMB_ASPECT = 1.35f
         const val DETAIL_MAX_PX = 1600
@@ -444,5 +457,11 @@ class TroveRepository(context: Context) {
             ExifInterface.ORIENTATION_TRANSPOSE,
             ExifInterface.ORIENTATION_TRANSVERSE,
         )
+
+        /** First http(s) URL in a text/link note, for opening in the browser. */
+        fun firstLink(text: String): String? {
+            val regex = Regex("""https?://[^\s<>"'）)\]]+""", RegexOption.IGNORE_CASE)
+            return regex.find(text)?.value?.trimEnd('.', ',', ';', ':', '!', '?')
+        }
     }
 }

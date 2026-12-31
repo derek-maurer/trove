@@ -2142,6 +2142,57 @@ fn file_card(f: &FileView, device_names: &HashMap<String, String>) -> Page {
     }
 }
 
+fn escape_html_text(value: &str) -> String {
+    value
+        .replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
+}
+
+/// Escape text preview content and turn http(s) URLs into clickable links that
+/// open in the default browser.
+fn linkify_text(text: &str) -> Page {
+    let mut out = String::new();
+    let mut rest = text;
+    loop {
+        let lower = rest.to_ascii_lowercase();
+        let http = lower.find("http://");
+        let https = lower.find("https://");
+        let start = match (http, https) {
+            (Some(a), Some(b)) => Some(a.min(b)),
+            (Some(a), None) => Some(a),
+            (None, Some(b)) => Some(b),
+            (None, None) => None,
+        };
+        let Some(start) = start else {
+            out.push_str(&escape_html_text(rest));
+            break;
+        };
+        out.push_str(&escape_html_text(&rest[..start]));
+        let candidate = &rest[start..];
+        let end = candidate
+            .char_indices()
+            .find(|(_, c)| c.is_whitespace() || matches!(c, '<' | '>' | '"' | '\'' | ')' | ']'))
+            .map(|(i, _)| i)
+            .unwrap_or(candidate.len());
+        let url = candidate[..end].trim_end_matches(['.', ',', ';', ':', '!', '?']);
+        if url.len() <= 8 {
+            out.push_str(&escape_html_text(&candidate[..end]));
+            rest = &candidate[end..];
+            continue;
+        }
+        let escaped = escape_html_text(url);
+        out.push_str(&format!(
+            "<a href=\"{escaped}\" target=\"_blank\" rel=\"noopener\">{escaped}</a>"
+        ));
+        rest = &candidate[url.len()..];
+    }
+    // XSS-SAFETY: every text segment and URL is escaped by `escape_html_text`
+    // before being placed inside the anchor markup.
+    Page::from_already_escaped(out)
+}
+
 fn text_previewable(file: &FileView) -> bool {
     if file.mime.starts_with("text/") {
         return true;
@@ -2187,7 +2238,7 @@ fn detail_body(file: &FileView, device_name: &str, text_preview: Option<&str>) -
                     } @else if is_pdf {
                         iframe src=(raw) title=(file.name);
                     } @else if let Some(text) = text_preview {
-                        pre class="preview-text" { (text) }
+                        pre class="preview-text" { (linkify_text(text)) }
                     } @else {
                         div class="preview-glyph" {
                             span { (glyph) }

@@ -61,10 +61,10 @@ struct MacOnboardingView: View {
                 }
                 .padding(.bottom, 26)
 
-                Text("Pair with your Hub")
+                Text("Pair with your Hub or a nearby device")
                     .font(.system(size: 34, weight: .bold, design: .serif))
                     .foregroundStyle(TroveColor.ink)
-                Text("On your Hub, open Devices → Create pairing code. Copy the code, paste it here, then approve “\(vm.deviceName)” on the Hub.")
+                Text("Hub: open Devices → Create pairing code and paste it here. Nearby device (no Hub): paste its LAN pairing code. For a Hub code, approve “\(vm.deviceName)” on the Hub.")
                     .font(.subheadline)
                     .foregroundStyle(TroveColor.ink2)
                     .padding(.top, 8)
@@ -112,7 +112,7 @@ struct MacOnboardingView: View {
                     Button {
                         vm.pair(code: code)
                     } label: {
-                        Text(vm.pairing ? "Waiting for approval…" : "Pair with Hub")
+                        Text(vm.pairing ? "Pairing…" : "Pair with Hub or nearby device")
                             .fontWeight(.bold)
                             .frame(maxWidth: .infinity)
                             .frame(height: 44)
@@ -124,9 +124,15 @@ struct MacOnboardingView: View {
                     .disabled(vm.pairing || code.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
 
                     if vm.pairing {
-                        Text("Approve “\(vm.deviceName)” in the Hub's Devices page. Keep Trove open.")
-                            .font(.footnote)
-                            .foregroundStyle(TroveColor.muted)
+                        if let safety = vm.pairingSafetyCode {
+                            Text("Safety code: \(safety) — confirm it matches the code on the other device, then approve there.")
+                                .font(.footnote)
+                                .foregroundStyle(TroveColor.ink2)
+                        } else {
+                            Text("For a Hub code, approve “\(vm.deviceName)” in the Hub's Devices page.")
+                                .font(.footnote)
+                                .foregroundStyle(TroveColor.muted)
+                        }
                     }
                 }
                 .padding(16)
@@ -406,9 +412,9 @@ private struct SidebarFooter: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
                 Circle()
-                    .fill(vm.hubUrl == nil ? TroveColor.muted.opacity(0.5) : TroveColor.moss)
+                    .fill(vm.hubUrl == nil && !vm.hasTrustedPeers ? TroveColor.muted.opacity(0.5) : TroveColor.moss)
                     .frame(width: 7, height: 7)
-                Text(vm.hubUrl == nil ? "Local only" : "\(vm.trustedDevices.count) devices paired")
+                Text(sidebarStatus)
                     .font(.system(size: 11.5, weight: .semibold))
                     .foregroundStyle(TroveColor.ink2)
             }
@@ -424,28 +430,37 @@ private struct SidebarFooter: View {
         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(TroveColor.line.opacity(0.8), lineWidth: 1))
         .padding(10)
     }
+
+    private var sidebarStatus: String {
+        if vm.hubUrl != nil { return "\(vm.trustedDevices.count) devices paired" }
+        let peers = vm.trustedDevices.filter { !$0.isSelf }.count
+        return peers > 0 ? "Local network · \(peers) device\(peers == 1 ? "" : "s")" : "Local only"
+    }
 }
 
 struct MacSyncPill: View {
     @EnvironmentObject private var vm: MacViewModel
 
+    private var isLocalOnly: Bool { vm.hubUrl == nil && !vm.hasTrustedPeers }
+
     private var label: String {
         if vm.syncing { return "Syncing…" }
-        if vm.hubUrl == nil { return "Local only" }
+        if isLocalOnly { return "Local only" }
+        if vm.hubUrl == nil && vm.syncError == nil { return "LAN" }
         if vm.syncError != nil { return "Sync issue" }
         return "Synced"
     }
 
     private var background: Color {
         if vm.syncing { return TroveColor.amberSoft }
-        if vm.hubUrl == nil { return TroveColor.paper2 }
+        if isLocalOnly { return TroveColor.paper2 }
         if vm.syncError != nil { return TroveColor.roseSoft }
         return TroveColor.mossSoft
     }
 
     private var foreground: Color {
         if vm.syncing { return TroveColor.amberDeep }
-        if vm.hubUrl == nil { return TroveColor.muted }
+        if isLocalOnly { return TroveColor.muted }
         if vm.syncError != nil { return Color(hex: 0x8E3B41) }
         return Color(hex: 0x2C5D43)
     }
@@ -458,7 +473,7 @@ struct MacSyncPill: View {
                 if vm.syncing {
                     ProgressView().controlSize(.mini).tint(foreground)
                 } else {
-                    Image(systemName: vm.hubUrl == nil ? "icloud.slash" : "arrow.triangle.2.circlepath")
+                    Image(systemName: vm.hubUrl == nil ? (vm.hasTrustedPeers ? "wifi" : "icloud.slash") : "arrow.triangle.2.circlepath")
                         .font(.system(size: 11, weight: .semibold))
                 }
                 Text(label).font(.system(size: 11.5, weight: .semibold))
@@ -470,7 +485,7 @@ struct MacSyncPill: View {
             .clipShape(Capsule())
         }
         .buttonStyle(.plain)
-        .help("Sync with your Hub")
+        .help(vm.hubUrl == nil ? "Sync with nearby devices over LAN" : "Sync with your Hub")
     }
 }
 
@@ -569,6 +584,9 @@ struct LibraryContent: View {
                                 }
                                 .onTapGesture { vm.select(file) }
                                 .contextMenu {
+                                    if let link = vm.linkURL(for: file) {
+                                        Button("Open Link in Browser") { NSWorkspace.shared.open(link) }
+                                    }
                                     Button(file.starred ? "Unstar" : "Star") { vm.toggleStar(file) }
                                     if file.localAvailable {
                                         Button("Quick Look") {
@@ -1002,23 +1020,28 @@ struct InspectorView: View {
                 .scaledToFit()
                 .frame(maxHeight: 300)
         } else if let text = vm.textPreview(for: file) {
-            ScrollView {
-                Group {
-                    if file.name.lowercased().hasSuffix(".md"), let attributed = try? AttributedString(markdown: text) {
-                        Text(attributed)
-                    } else {
-                        Text(text)
+            if let link = vm.linkURL(for: file),
+               file.tags.contains("link") || file.autoTags.contains("link") || looksLikeLinkNote(text) {
+                linkPreview(link: link, file: file)
+            } else {
+                ScrollView {
+                    Group {
+                        if file.name.lowercased().hasSuffix(".md"), let attributed = markdownWithLinks(text) {
+                            Text(attributed)
+                        } else {
+                            Text(linkedText(text))
+                        }
                     }
+                    .font(.system(size: 12))
+                    .foregroundStyle(TroveColor.ink)
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(14)
                 }
-                .font(.system(size: 12))
-                .foregroundStyle(TroveColor.ink)
-                .textSelection(.enabled)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(14)
+                .frame(height: 220)
+                .background(TroveColor.paper)
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
-            .frame(height: 220)
-            .background(TroveColor.paper)
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         } else {
             ZStack {
                 categoryGradient(file.category)
@@ -1043,6 +1066,97 @@ struct InspectorView: View {
         let ext = (file.name as NSString).pathExtension
         if !ext.isEmpty && ext.count <= 6 { return ext.uppercased() }
         return file.category.title.uppercased()
+    }
+
+    /// Link notes (shared links) get a dedicated preview card with a clickable
+    /// URL and an "Open in Browser" button.
+    @ViewBuilder
+    private func linkPreview(link: URL, file: FileSummary) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .top, spacing: 12) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 10, style: .continuous).fill(TroveColor.amberSoft)
+                    Image(systemName: "link")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(TroveColor.amberDeep)
+                }
+                .frame(width: 38, height: 38)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(linkTitle(for: file))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(TroveColor.ink)
+                        .lineLimit(2)
+                    Link(link.absoluteString, destination: link)
+                        .font(.footnote)
+                        .foregroundStyle(TroveColor.amberDeep)
+                        .lineLimit(2)
+                        .help("Open in your default browser")
+                }
+                Spacer(minLength: 0)
+            }
+            Button {
+                NSWorkspace.shared.open(link)
+            } label: {
+                Label("Open in Browser", systemImage: "arrow.up.right.square")
+                    .font(.footnote.weight(.semibold))
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 34)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(TroveColor.amber)
+            .foregroundStyle(TroveColor.ink)
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(TroveColor.paper)
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .stroke(TroveColor.line.opacity(0.8), lineWidth: 1)
+        )
+    }
+
+    private func linkTitle(for file: FileSummary) -> String {
+        let base = (file.name as NSString).deletingPathExtension
+        return base.isEmpty ? file.name : base
+    }
+
+    /// True when the note is effectively just a link (optionally with a
+    /// Markdown heading/title line), as produced by shared links.
+    private func looksLikeLinkNote(_ text: String) -> Bool {
+        let lines = text
+            .split(whereSeparator: \.isNewline)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty && !$0.hasPrefix("#") }
+        return lines.count == 1 && MacRepository.firstLink(in: lines[0]) != nil
+    }
+
+    /// Markdown parsing normally leaves bare URLs non-clickable; wrap them in
+    /// autolinks first so link notes open in the default browser when clicked.
+    private func markdownWithLinks(_ text: String) -> AttributedString? {
+        let linkified = text.replacingOccurrences(
+            of: #"(?<![<(\[])(https?://[^\s<>()]+)"#,
+            with: "<$1>",
+            options: [.regularExpression, .caseInsensitive]
+        )
+        return try? AttributedString(markdown: linkified)
+    }
+
+    /// Plain notes: make any URLs inside the text tappable links.
+    private func linkedText(_ text: String) -> AttributedString {
+        var attributed = AttributedString(text)
+        guard let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue) else {
+            return attributed
+        }
+        let ns = text as NSString
+        for match in detector.matches(in: text, options: [], range: NSRange(location: 0, length: ns.length)) {
+            guard let url = match.url,
+                  let range = Range(match.range, in: text),
+                  let attributedRange = Range(range, in: attributed) else { continue }
+            attributed[attributedRange].link = url
+        }
+        return attributed
     }
 
     private func detailRow(_ label: String, _ value: String) -> some View {
@@ -1116,7 +1230,10 @@ struct HubPane: View {
                         Text("Not paired")
                             .font(.headline)
                             .foregroundStyle(TroveColor.ink)
-                        Text("This vault lives only on this Mac.")
+                        let peers = vm.devices.filter { !$0.isSelf && !$0.revoked }
+                        Text(peers.isEmpty
+                             ? "This vault lives only on this Mac."
+                             : "Local network vault — \(peers.count) trusted device\(peers.count == 1 ? "" : "s") over LAN, no Hub.")
                             .font(.footnote)
                             .foregroundStyle(TroveColor.muted)
                     }
@@ -1145,7 +1262,7 @@ struct HubPane: View {
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(TroveColor.ink)
-                    .disabled(vm.hubUrl == nil || vm.syncing)
+                    .disabled(vm.vaultId == nil || vm.syncing)
                 }
 
                 if vm.hubUrl == nil {
@@ -1202,6 +1319,114 @@ struct HubPane: View {
                 }
 
                 card {
+                    Text("PAIR NEARBY DEVICE (NO HUB)")
+                        .font(.system(size: 10, weight: .semibold))
+                        .tracking(1)
+                        .foregroundStyle(TroveColor.amberDeep)
+                    Text("Create a one-time code, then scan or paste it on the other device. Both devices join the same vault and sync directly over your local network — no Hub involved.")
+                        .font(.footnote)
+                        .foregroundStyle(TroveColor.muted)
+                    if let code = vm.lanPairingCode {
+                        VStack(spacing: 10) {
+                            if let qr = QRCode.image(from: code) {
+                                Image(nsImage: qr)
+                                    .interpolation(.none)
+                                    .resizable()
+                                    .frame(width: 170, height: 170)
+                                    .padding(8)
+                                    .background(Color.white)
+                                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            }
+                            Text(code)
+                                .font(.system(size: 9, design: .monospaced))
+                                .foregroundStyle(TroveColor.ink2)
+                                .textSelection(.enabled)
+                                .lineLimit(4)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            HStack(spacing: 8) {
+                                Button("Copy code") {
+                                    NSPasteboard.general.clearContents()
+                                    NSPasteboard.general.setString(code, forType: .string)
+                                }
+                                .controlSize(.small)
+                                if vm.lanPairing && vm.lanPairingRequest == nil {
+                                    HStack(spacing: 6) {
+                                        ProgressView().controlSize(.small)
+                                        Text("Waiting for a nearby device…").font(.footnote).foregroundStyle(TroveColor.muted)
+                                    }
+                                    Spacer()
+                                    Button("Cancel") { vm.cancelLanPairing() }
+                                        .controlSize(.small)
+                                }
+                            }
+                            if let address = vm.lanPairingAddress {
+                                Text("Listening on \(address)")
+                                    .font(.caption2)
+                                    .foregroundStyle(TroveColor.muted)
+                            }
+                            if let request = vm.lanPairingRequest {
+                                VStack(alignment: .leading, spacing: 8) {
+                                    Text("PAIRING REQUEST")
+                                        .font(.system(size: 10, weight: .semibold))
+                                        .tracking(1)
+                                        .foregroundStyle(TroveColor.amberDeep)
+                                    Text("\(request.name) · \(request.platform)")
+                                        .font(.subheadline.weight(.semibold))
+                                        .foregroundStyle(TroveColor.ink)
+                                    Text("Safety code: \(request.safetyCode)")
+                                        .font(.system(size: 14, weight: .bold, design: .monospaced))
+                                        .foregroundStyle(TroveColor.ink)
+                                    Text("Confirm this matches the code shown on the other device, then approve.")
+                                        .font(.caption)
+                                        .foregroundStyle(TroveColor.muted)
+                                    HStack(spacing: 8) {
+                                        Button("Approve") { vm.approveLanPairing() }
+                                            .buttonStyle(.borderedProminent)
+                                            .tint(TroveColor.moss)
+                                            .foregroundStyle(Color.white)
+                                        Button("Decline") { vm.denyLanPairing() }
+                                    }
+                                    .controlSize(.small)
+                                }
+                                .padding(12)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .background(TroveColor.card)
+                                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                        .stroke(TroveColor.amber.opacity(0.5), lineWidth: 1)
+                                )
+                            }
+                        }
+                    } else {
+                        Button {
+                            vm.createLanPairingInvite()
+                        } label: {
+                            Label("Create pairing code", systemImage: "qrcode")
+                                .fontWeight(.semibold)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(TroveColor.amber)
+                        .foregroundStyle(TroveColor.ink)
+                        .disabled(vm.lanPairing || vm.vaultId == nil)
+                    }
+                    if let message = vm.lanPairingMessage {
+                        Text(message)
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(Color(hex: 0x2C5D43))
+                    }
+                    if let error = vm.lanPairingError {
+                        Text(error)
+                            .font(.footnote)
+                            .foregroundStyle(Color(hex: 0x8E3B41))
+                            .padding(10)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(TroveColor.roseSoft)
+                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    }
+                }
+
+                card {
                     HStack {
                         Text("NEARBY (LAN)")
                             .font(.system(size: 10, weight: .semibold))
@@ -1214,7 +1439,7 @@ struct HubPane: View {
                         ))
                         .toggleStyle(.switch)
                         .controlSize(.small)
-                        .disabled(vm.vaultId == nil || vm.hubUrl == nil)
+                        .disabled(vm.vaultId == nil)
                         .help("Advertise this Mac on the local network and accept sync from paired devices")
                     }
                     Text(vm.lanStatus ?? "Sync directly with paired devices on this network using Noise-encrypted TCP, without going through the Hub.")
@@ -1380,7 +1605,7 @@ struct HubPane: View {
                         .font(.footnote)
                         .foregroundStyle(TroveColor.ink2)
                     Divider().padding(.vertical, 2)
-                    Button("Clear vault & re-pair…") { showRepairDialog = true }
+                    Button("Clear vault & pair again…") { showRepairDialog = true }
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(Color(hex: 0x8E3B41))
                         .buttonStyle(.plain)
@@ -1391,7 +1616,7 @@ struct HubPane: View {
             .padding(.vertical, 18)
         }
         .background(TroveColor.paper)
-        .alert("Re-pair this Mac?", isPresented: $showRepairDialog) {
+        .alert("Clear this vault & pair again?", isPresented: $showRepairDialog) {
             Button("Cancel", role: .cancel) {}
             Button("Clear & re-pair", role: .destructive) { vm.resetForRepair() }
         } message: {
@@ -1550,9 +1775,9 @@ struct MenuBarView: View {
                     }
                 } label: {
                     HStack(spacing: 6) {
-                        Image(systemName: vm.hubUrl == nil ? "qrcode" : "laptopcomputer.and.iphone")
+                        Image(systemName: vm.hubUrl == nil && !vm.hasTrustedPeers ? "qrcode" : "laptopcomputer.and.iphone")
                             .font(.system(size: 12, weight: .semibold))
-                        Text(vm.hubUrl == nil ? "Pair device" : "Devices")
+                        Text(vm.hubUrl == nil && !vm.hasTrustedPeers ? "Pair device" : "Devices")
                             .font(.system(size: 12.5, weight: .semibold))
                     }
                     .foregroundStyle(TroveColor.ink2)
@@ -1590,7 +1815,9 @@ struct MenuBarView: View {
 
     private var statusLine: String {
         if vm.syncing { return "Syncing with your Hub…" }
-        if vm.hubUrl == nil { return "Local only · saved on this Mac" }
+        if vm.hubUrl == nil {
+            return vm.hasTrustedPeers ? "Local network · paired with nearby devices" : "Local only · saved on this Mac"
+        }
         let count = vm.trustedDevices.count
         return "\(count) device\(count == 1 ? "" : "s") paired · \(vm.syncMessage ?? "synced")"
     }
@@ -1643,7 +1870,18 @@ struct RecentRow: View {
             vm.shareURL(for: file)
         }
         .onTapGesture {
-            openMainWindowFromPopover(select: file)
+            // Clicking a link note opens it in the default browser; other
+            // files open in the main window as before.
+            if !vm.openLink(for: file) {
+                openMainWindowFromPopover(select: file)
+            }
         }
+        .contextMenu {
+            if let link = vm.linkURL(for: file) {
+                Button("Open Link in Browser") { NSWorkspace.shared.open(link) }
+            }
+            Button("Show in Trove") { openMainWindowFromPopover(select: file) }
+        }
+        .help(vm.linkURL(for: file) != nil ? "Open link in browser" : "")
     }
 }

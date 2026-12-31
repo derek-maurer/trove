@@ -2,6 +2,8 @@ package dev.trove.app
 
 import android.Manifest
 import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -49,6 +51,7 @@ import androidx.compose.material.icons.outlined.InsertDriveFile
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Movie
+import androidx.compose.material.icons.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.QrCodeScanner
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
@@ -99,6 +102,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -131,6 +135,7 @@ fun TroveRoot(vm: TroveViewModel) {
             deviceName = vm.deviceName,
             pairing = ui.pairing,
             error = ui.pairingError,
+            pairingSafetyCode = ui.pairingSafetyCode,
             onPair = vm::pair,
             onUseWithoutHub = vm::useWithoutHub,
             onClearError = vm::clearPairingError,
@@ -164,12 +169,39 @@ private fun OnboardingScreen(
     deviceName: String,
     pairing: Boolean,
     error: String?,
+    pairingSafetyCode: String?,
     onPair: (String) -> Unit,
     onUseWithoutHub: () -> Unit,
     onClearError: () -> Unit,
 ) {
     var code by rememberSaveable { mutableStateOf("") }
     var scannerOpen by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
+    var pendingPairCode by remember { mutableStateOf<String?>(null) }
+    var localError by remember { mutableStateOf<String?>(null) }
+    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        val pending = pendingPairCode
+        pendingPairCode = null
+        if (pending != null) {
+            if (granted) {
+                onPair(pending)
+            } else {
+                localError = "Local network permission is needed to pair with a nearby device. Allow Nearby devices in system settings."
+            }
+        }
+    }
+    val pairCode: (String) -> Unit = { value ->
+        localError = null
+        val needsPermission = value.trim().startsWith("trove-pair:v4:") &&
+            Build.VERSION.SDK_INT >= 36 &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_LOCAL_NETWORK) != PackageManager.PERMISSION_GRANTED
+        if (needsPermission) {
+            pendingPairCode = value
+            permissionLauncher.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
+        } else {
+            onPair(value)
+        }
+    }
 
     Box(Modifier.fillMaxSize().background(TrovePaper)) {
         Column(
@@ -195,10 +227,10 @@ private fun OnboardingScreen(
             }
 
             Spacer(Modifier.height(24.dp))
-            Text("Pair with your Hub", style = MaterialTheme.typography.headlineLarge, color = TroveInk)
+            Text("Pair with your Hub or a nearby device", style = MaterialTheme.typography.headlineLarge, color = TroveInk)
             Spacer(Modifier.height(8.dp))
             Text(
-                "On your Hub, open Devices → Create pairing code. Scan the QR code, or paste the code here, then approve “$deviceName” on the Hub.",
+                "Hub: open Devices → Create pairing code. Nearby device (no Hub): open Devices → Pair nearby device. Scan the QR code or paste the code here; for a Hub code, approve “$deviceName” on the Hub.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = TroveInk2,
             )
@@ -247,11 +279,12 @@ private fun OnboardingScreen(
                             disabledContainerColor = TrovePaper2,
                         ),
                     )
-                    if (error != null) {
+                    val shownError = error ?: localError
+                    if (shownError != null) {
                         Spacer(Modifier.height(10.dp))
                         Surface(shape = RoundedCornerShape(10.dp), color = TroveRoseSoft, modifier = Modifier.fillMaxWidth()) {
                             Text(
-                                error,
+                                shownError,
                                 color = Color(0xFF8E3B41),
                                 style = MaterialTheme.typography.bodySmall,
                                 modifier = Modifier.padding(10.dp),
@@ -260,7 +293,7 @@ private fun OnboardingScreen(
                     }
                     Spacer(Modifier.height(12.dp))
                     Button(
-                        onClick = { onPair(code) },
+                        onClick = { pairCode(code) },
                         enabled = !pairing && code.isNotBlank(),
                         modifier = Modifier.fillMaxWidth().height(50.dp),
                         shape = RoundedCornerShape(16.dp),
@@ -269,18 +302,26 @@ private fun OnboardingScreen(
                         if (pairing) {
                             CircularProgressIndicator(color = TroveInk, strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(10.dp))
-                            Text("Waiting for approval…", fontWeight = FontWeight.Bold)
+                            Text("Pairing…", fontWeight = FontWeight.Bold)
                         } else {
-                            Text("Pair with Hub", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                            Text("Pair with Hub or nearby device", fontWeight = FontWeight.Bold, fontSize = 15.sp)
                         }
                     }
                     if (pairing) {
                         Spacer(Modifier.height(8.dp))
-                        Text(
-                            "Approve “$deviceName” in the Hub's Devices page. Keep this screen open.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = TroveMuted,
-                        )
+                        if (pairingSafetyCode != null) {
+                            Text(
+                                "Safety code: $pairingSafetyCode — confirm it matches the code on the other device, then approve there.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = TroveInk2,
+                            )
+                        } else {
+                            Text(
+                                "For a Hub code, approve “$deviceName” in the Hub's Devices page.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = TroveMuted,
+                            )
+                        }
                     }
                 }
             }
@@ -307,7 +348,7 @@ private fun OnboardingScreen(
                     scannerOpen = false
                     code = scanned
                     onClearError()
-                    onPair(scanned)
+                    pairCode(scanned)
                 },
                 onClose = { scannerOpen = false },
             )
@@ -556,21 +597,24 @@ private fun LibraryScreen(ui: TroveUiState, vm: TroveViewModel) {
 
 @Composable
 private fun SyncPill(ui: TroveUiState, onClick: () -> Unit) {
+    val hasPeers = ui.devices.any { !it.isSelf && !it.revoked }
+    val localOnly = ui.hubUrl == null && !hasPeers
     val bg = when {
         ui.syncing -> TroveAmberSoft
-        ui.hubUrl == null -> TrovePaper2
+        localOnly -> TrovePaper2
         ui.syncError != null -> TroveRoseSoft
         else -> TroveMossSoft
     }
     val fg = when {
         ui.syncing -> TroveAmberDeep
-        ui.hubUrl == null -> TroveMuted
+        localOnly -> TroveMuted
         ui.syncError != null -> Color(0xFF8E3B41)
         else -> Color(0xFF2C5D43)
     }
     val label = when {
         ui.syncing -> "Syncing…"
-        ui.hubUrl == null -> "Local only"
+        localOnly -> "Local only"
+        ui.hubUrl == null && ui.syncError == null -> "LAN"
         ui.syncError != null -> "Sync issue"
         else -> "Synced"
     }
@@ -587,7 +631,7 @@ private fun SyncPill(ui: TroveUiState, onClick: () -> Unit) {
                 CircularProgressIndicator(color = TroveAmberDeep, strokeWidth = 2.dp, modifier = Modifier.size(12.dp))
             } else {
                 Icon(
-                    if (ui.hubUrl == null) Icons.Outlined.CloudOff else Icons.Outlined.Sync,
+                    if (ui.hubUrl != null) Icons.Outlined.Sync else if (hasPeers) Icons.Outlined.Devices else Icons.Outlined.CloudOff,
                     contentDescription = null,
                     tint = fg,
                     modifier = Modifier.size(14.dp),
@@ -760,6 +804,8 @@ private fun FileDetailSheet(file: FileSummary, vm: TroveViewModel, onDismiss: ()
     val textContent by produceState<String?>(initialValue = null, key1 = file.contentHash, key2 = file.localAvailable) {
         value = vm.textPreview(file)
     }
+    val uriHandler = LocalUriHandler.current
+    val linkUrl = remember(textContent) { textContent?.let { TroveRepository.firstLink(it) } }
     var showDetails by remember(file.contentHash) { mutableStateOf(false) }
     var sharing by remember(file.contentHash) { mutableStateOf(false) }
     var shareError by remember(file.contentHash) { mutableStateOf<String?>(null) }
@@ -903,6 +949,25 @@ private fun FileDetailSheet(file: FileSummary, vm: TroveViewModel, onDismiss: ()
                             )
                         }
                     }
+                }
+            }
+            if (linkUrl != null) {
+                Spacer(Modifier.height(12.dp))
+                Button(
+                    onClick = {
+                        try {
+                            uriHandler.openUri(linkUrl)
+                        } catch (e: Exception) {
+                            shareError = e.message ?: "Could not open the link"
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = TroveMoss, contentColor = Color(0xFFFBF7EF)),
+                ) {
+                    Icon(Icons.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("Open link in browser", fontWeight = FontWeight.Bold, fontSize = 15.sp)
                 }
             }
             Spacer(Modifier.height(14.dp))
@@ -1140,7 +1205,7 @@ private fun DevicesScreen(ui: TroveUiState, vm: TroveViewModel) {
     LaunchedEffect(ui.vaultId) {
         val granted = Build.VERSION.SDK_INT < 36 ||
             ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_LOCAL_NETWORK) == PackageManager.PERMISSION_GRANTED
-        if (granted && ui.vaultId != null && ui.hubUrl != null) {
+        if (granted && ui.vaultId != null) {
             vm.startLanDiscovery()
         }
     }
@@ -1159,7 +1224,7 @@ private fun DevicesScreen(ui: TroveUiState, vm: TroveViewModel) {
         Spacer(Modifier.height(10.dp))
         Text("Devices", style = MaterialTheme.typography.headlineMedium, color = TroveInk)
         Spacer(Modifier.height(4.dp))
-        Text("Your Hub is a trusted peer, with its own keys and storage.", style = MaterialTheme.typography.bodySmall, color = TroveMuted)
+        Text("Your Hub and paired nearby devices are trusted peers with their own keys.", style = MaterialTheme.typography.bodySmall, color = TroveMuted)
         Spacer(Modifier.height(16.dp))
 
         Card(
@@ -1188,7 +1253,13 @@ private fun DevicesScreen(ui: TroveUiState, vm: TroveViewModel) {
                 } else {
                     Text("Not paired", style = MaterialTheme.typography.titleMedium, color = TroveInk)
                     Spacer(Modifier.height(4.dp))
-                    Text("This vault lives only on this phone.", style = MaterialTheme.typography.bodySmall, color = TroveMuted)
+                    val lanPeers = ui.devices.count { !it.isSelf && !it.revoked }
+                    Text(
+                        if (lanPeers == 0) "This vault lives only on this phone."
+                        else "Local network vault — $lanPeers trusted device${if (lanPeers == 1) "" else "s"} over LAN, no Hub.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TroveMuted,
+                    )
                 }
                 if (ui.syncError != null) {
                     Spacer(Modifier.height(10.dp))
@@ -1204,7 +1275,7 @@ private fun DevicesScreen(ui: TroveUiState, vm: TroveViewModel) {
                 Spacer(Modifier.height(14.dp))
                 Button(
                     onClick = vm::syncNow,
-                    enabled = ui.hubUrl != null && !ui.syncing,
+                    enabled = ui.vaultId != null && !ui.syncing,
                     modifier = Modifier.fillMaxWidth().height(46.dp),
                     shape = RoundedCornerShape(23.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = TroveInk, contentColor = Color(0xFFFBF0DE)),
@@ -1295,6 +1366,151 @@ private fun DevicesScreen(ui: TroveUiState, vm: TroveViewModel) {
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(Modifier.padding(16.dp)) {
+                Text("PAIR NEARBY DEVICE (NO HUB)", style = MaterialTheme.typography.labelSmall, color = TroveAmberDeep, letterSpacing = 1.sp)
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    "Create a one-time code, then scan it on the other device (or paste it there). Both devices join the same vault and sync directly over your local network — no Hub involved.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TroveMuted,
+                )
+                val pairingCode = ui.lanPairingCode
+                if (pairingCode != null) {
+                    Spacer(Modifier.height(10.dp))
+                    val qr = remember(pairingCode) { qrCodeBitmap(pairingCode, 600) }
+                    if (qr != null) {
+                        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                            Image(
+                                bitmap = qr,
+                                contentDescription = "LAN pairing QR code",
+                                modifier = Modifier
+                                    .size(220.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(Color.White)
+                                    .padding(8.dp),
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        pairingCode,
+                        style = MaterialTheme.typography.bodySmall,
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 10.sp,
+                        color = TroveInk2,
+                        maxLines = 4,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        OutlinedButton(
+                            onClick = {
+                                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                clipboard.setPrimaryClip(ClipData.newPlainText("Trove pairing code", pairingCode))
+                            },
+                            shape = RoundedCornerShape(18.dp),
+                            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                        ) {
+                            Text("Copy code", fontSize = 12.sp, color = TroveInk)
+                        }
+                        if (ui.lanPairing && ui.lanPairingRequest == null) {
+                            Spacer(Modifier.weight(1f))
+                            TextButton(onClick = { vm.cancelLanPairing() }) {
+                                Text("Cancel", fontSize = 12.sp, color = TroveInk2, fontWeight = FontWeight.SemiBold)
+                            }
+                        }
+                    }
+                    if (ui.lanPairing && ui.lanPairingRequest == null) {
+                        Spacer(Modifier.height(4.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            CircularProgressIndicator(color = TroveAmberDeep, strokeWidth = 2.dp, modifier = Modifier.size(14.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Waiting for a nearby device…", style = MaterialTheme.typography.bodySmall, color = TroveMuted)
+                        }
+                    }
+                    if (ui.lanPairingAddress != null) {
+                        Spacer(Modifier.height(4.dp))
+                        Text("Listening on ${ui.lanPairingAddress}", style = MaterialTheme.typography.bodySmall, fontSize = 10.sp, color = TroveMuted)
+                    }
+                    val request = ui.lanPairingRequest
+                    if (request != null) {
+                        Spacer(Modifier.height(12.dp))
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = TrovePaper,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Column(Modifier.padding(12.dp)) {
+                                Text("PAIRING REQUEST", style = MaterialTheme.typography.labelSmall, color = TroveAmberDeep, letterSpacing = 1.sp)
+                                Spacer(Modifier.height(4.dp))
+                                Text("${request.name} · ${request.platform}", style = MaterialTheme.typography.titleSmall, color = TroveInk, fontWeight = FontWeight.Bold)
+                                Spacer(Modifier.height(4.dp))
+                                Text("Safety code: ${request.safetyCode}", style = MaterialTheme.typography.titleMedium, color = TroveInk, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)
+                                Spacer(Modifier.height(4.dp))
+                                Text(
+                                    "Confirm this matches the code shown on the other device, then approve.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = TroveMuted,
+                                )
+                                Spacer(Modifier.height(10.dp))
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Button(
+                                        onClick = { vm.approveLanPairing() },
+                                        shape = RoundedCornerShape(18.dp),
+                                        colors = ButtonDefaults.buttonColors(containerColor = TroveMoss, contentColor = Color.White),
+                                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+                                    ) {
+                                        Text("Approve", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                    }
+                                    OutlinedButton(
+                                        onClick = { vm.denyLanPairing() },
+                                        shape = RoundedCornerShape(18.dp),
+                                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+                                    ) {
+                                        Text("Decline", fontSize = 13.sp, color = TroveInk, fontWeight = FontWeight.SemiBold)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    Spacer(Modifier.height(10.dp))
+                    Button(
+                        onClick = { requireLocalNetwork { vm.createLanPairingInvite() } },
+                        enabled = ui.vaultId != null && !ui.lanPairing,
+                        modifier = Modifier.fillMaxWidth().height(46.dp),
+                        shape = RoundedCornerShape(23.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = TroveAmber, contentColor = TroveInk),
+                    ) {
+                        Icon(Icons.Outlined.QrCodeScanner, contentDescription = null, modifier = Modifier.size(17.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Create pairing code", fontWeight = FontWeight.Bold)
+                    }
+                }
+                if (ui.lanPairingMessage != null) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(ui.lanPairingMessage, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = Color(0xFF2C5D43))
+                }
+                if (ui.lanPairingError != null) {
+                    Spacer(Modifier.height(8.dp))
+                    Surface(shape = RoundedCornerShape(10.dp), color = TroveRoseSoft, modifier = Modifier.fillMaxWidth()) {
+                        Text(
+                            ui.lanPairingError,
+                            color = Color(0xFF8E3B41),
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(10.dp),
+                        )
+                    }
+                }
+            }
+        }
+
+        Spacer(Modifier.height(14.dp))
+        Card(
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(containerColor = TroveCard),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(Modifier.padding(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("NEARBY (LAN)", style = MaterialTheme.typography.labelSmall, color = TroveAmberDeep, letterSpacing = 1.sp)
                     Spacer(Modifier.weight(1f))
@@ -1307,7 +1523,7 @@ private fun DevicesScreen(ui: TroveUiState, vm: TroveViewModel) {
                     Switch(
                         checked = ui.lanEnabled,
                         onCheckedChange = { checked -> requireLocalNetwork { vm.setLanEnabled(checked) } },
-                        enabled = ui.vaultId != null && ui.hubUrl != null,
+                        enabled = ui.vaultId != null,
                     )
                 }
                 Spacer(Modifier.height(4.dp))
@@ -1512,7 +1728,7 @@ private fun SettingsScreen(ui: TroveUiState, vm: TroveViewModel, onRepair: () ->
                 Text("Pairing", style = MaterialTheme.typography.titleMedium, color = TroveInk)
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "Removed this phone from your Hub, or getting “not trusted” on sync? Re-pair with a fresh QR code from Hub → Devices.",
+                    "Pair with a fresh QR code from Hub → Devices, or clear this vault and join a nearby device with its LAN pairing code.",
                     style = MaterialTheme.typography.bodySmall,
                     color = TroveInk2,
                 )

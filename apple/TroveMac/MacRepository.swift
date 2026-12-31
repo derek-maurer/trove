@@ -127,6 +127,25 @@ final class MacRepository {
         return String(data: data, encoding: .utf8)
     }
 
+    /// First http(s) URL found in text (shared links are stored as Markdown
+    /// notes containing the URL, either bare or `[title](url)`).
+    static func firstLink(in text: String) -> URL? {
+        let pattern = #"https?://[^\s<>"'）)\]]+"#
+        guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else { return nil }
+        let ns = text as NSString
+        guard let match = regex.firstMatch(in: text, options: [], range: NSRange(location: 0, length: ns.length)) else { return nil }
+        var raw = ns.substring(with: match.range)
+        while let last = raw.last, ".,;:!?".contains(last) {
+            raw.removeLast()
+        }
+        return URL(string: raw)
+    }
+
+    func linkURL(_ vault: TroveVault, for file: FileSummary) -> URL? {
+        guard let text = textPreview(vault, for: file) else { return nil }
+        return Self.firstLink(in: text)
+    }
+
     /// Decode with ImageIO so EXIF orientation is applied (same behavior as iOS UIImage).
     private static func orientedImage(url: URL, maxPixel: Int) -> NSImage? {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else {

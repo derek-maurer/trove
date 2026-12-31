@@ -9,20 +9,28 @@
 //! device id. Both then run the same ledger + selective-blob exchange as the
 //! Hub session, with the responder in the Hub's role.
 
-use crate::{ffi_err, FfiError, LanAnnouncement, PeerSyncSummary};
+use crate::{
+    ffi_err, FfiError, LanAnnouncement, LanPairingRequest, LanPairingResult, PeerSyncSummary,
+};
+use serde_json::{json, Value};
 use std::net::{Ipv4Addr, SocketAddr};
 use std::path::Path;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
 use trove_core::hlc::now_millis;
 use trove_core::sync::{check_hello, message_name, sync_message_frames, SyncMessageAssembler};
-use trove_core::{BlobReceiver, NoiseHandshake, SecureChannel, SyncMessage, Vault, WantedBlob};
+use trove_core::{
+    BlobReceiver, DevicePublic, LanPairingCode, NoiseHandshake, SecureChannel, SyncMessage,
+    TrustBundle, Vault, WantedBlob,
+};
 
 const MAX_FRAME_BYTES: usize = 1024 * 1024;
 /// UDP multicast group and default port for LAN new-file announcements.
 pub const LAN_ANNOUNCE_GROUP: Ipv4Addr = Ipv4Addr::new(239, 255, 77, 77);
 pub const LAN_ANNOUNCE_PORT: u16 = 47821;
+const PAIR_PROTOCOL_VERSION: u32 = 1;
 
 fn announce_signing_bytes(vault: &str, device: &str, at: u64, files: &[String]) -> Vec<u8> {
     format!(
@@ -162,10 +170,10 @@ async fn handshake_initiator(
     Ok(channel)
 }
 
-async fn handshake_responder(
+async fn handshake_responder_raw(
     stream: &mut TcpStream,
     vault: &Vault,
-) -> Result<(SecureChannel, String), FfiError> {
+) -> Result<(SecureChannel, Vec<u8>), FfiError> {
     let mut handshake = NoiseHandshake::responder(vault.identity()).map_err(ffi_err)?;
     let m1 = read_frame(stream)
         .await?
@@ -192,7 +200,14 @@ async fn handshake_responder(
     if !handshake.is_finished() {
         return Err(ffi_err("noise handshake did not finish"));
     }
-    let (channel, remote_static) = handshake.finish().map_err(ffi_err)?;
+    handshake.finish().map_err(ffi_err)
+}
+
+async fn handshake_responder(
+    stream: &mut TcpStream,
+    vault: &Vault,
+) -> Result<(SecureChannel, String), FfiError> {
+    let (channel, remote_static) = handshake_responder_raw(stream, vault).await?;
     let remote_hex = hex::encode(&remote_static);
     let peer_device_id = vault
         .device_id_for_noise_key(&remote_hex)
@@ -258,12 +273,21 @@ async fn accept_and_serve(
     let (channel, peer_device_id) = handshake_responder(&mut stream, &vault).await?;
     let mut conn = PeerConn::new(stream, channel);
     let mut stats = Stats::default();
+    run_responder(&mut conn, &mut vault, &peer_device_id, &mut stats).await?;
+    Ok(make_summary(&vault, &peer_device_id, stats))
+}
 
+async fn run_responder(
+    conn: &mut PeerConn,
+    vault: &mut Vault,
+    peer_device_id: &str,
+    stats: &mut Stats,
+) -> Result<(), FfiError> {
     // 1) Hello exchange.
     let hello = conn.recv_required("before hello").await?;
     let (_peer, peer_clock) =
-        check_hello(&hello, vault.vault_id(), Some(&peer_device_id)).map_err(ffi_err)?;
-    conn.send(&SyncMessage::hello(&vault)).await?;
+        check_hello(&hello, vault.vault_id(), Some(peer_device_id)).map_err(ffi_err)?;
+    conn.send(&SyncMessage::hello(vault)).await?;
 
     // 2) Initiator -> responder ledger, then responder -> initiator ledger.
     loop {
@@ -305,7 +329,7 @@ async fn accept_and_serve(
         match message {
             SyncMessage::Manifest { manifest } => {
                 receiver
-                    .on_manifest(&mut vault, manifest)
+                    .on_manifest(vault, manifest)
                     .map_err(ffi_err)?;
             }
             SyncMessage::Chunk {
@@ -314,13 +338,11 @@ async fn accept_and_serve(
                 data,
             } => {
                 receiver
-                    .on_chunk(&mut vault, &content_hash, index, &data)
+                    .on_chunk(vault, &content_hash, index, &data)
                     .map_err(ffi_err)?;
             }
             SyncMessage::BlobDone { content_hash } => {
-                receiver
-                    .on_done(&mut vault, &content_hash)
-                    .map_err(ffi_err)?;
+                receiver.on_done(vault, &content_hash).map_err(ffi_err)?;
                 stats.blobs_received += 1;
             }
             SyncMessage::BlobUnavailable { content_hash } => {
@@ -349,7 +371,7 @@ async fn accept_and_serve(
         }
     };
     for wanted in device_wants {
-        if serve_wanted(&mut conn, &vault, wanted).await? {
+        if serve_wanted(conn, vault, wanted).await? {
             stats.blobs_sent += 1;
         } else {
             stats.unavailable += 1;
@@ -357,7 +379,7 @@ async fn accept_and_serve(
     }
     conn.send(&SyncMessage::PullDone).await?;
     conn.send(&SyncMessage::SyncComplete).await?;
-    Ok(make_summary(&vault, &peer_device_id, stats))
+    Ok(())
 }
 
 async fn run_initiator(
@@ -553,6 +575,534 @@ pub fn validate_peer_address(address: &str) -> Result<SocketAddr, FfiError> {
         .map_err(|e| ffi_err(format!("invalid peer address {address}: {e}")))
 }
 
+// ───────────────────────────── Hub-less LAN pairing ─────────────────────────────
+
+async fn send_sealed_json(
+    stream: &mut TcpStream,
+    channel: &mut SecureChannel,
+    value: &Value,
+) -> Result<(), FfiError> {
+    let bytes = serde_json::to_vec(value).map_err(|e| ffi_err(e.to_string()))?;
+    let sealed = channel.seal(&bytes).map_err(ffi_err)?;
+    write_frame(stream, &sealed).await
+}
+
+async fn recv_sealed_json(
+    stream: &mut TcpStream,
+    channel: &mut SecureChannel,
+    what: &str,
+) -> Result<Value, FfiError> {
+    let frame = read_frame(stream)
+        .await?
+        .ok_or_else(|| ffi_err(format!("LAN peer closed during {what}")))?;
+    let plain = channel.open(&frame).map_err(ffi_err)?;
+    serde_json::from_slice(&plain).map_err(|e| ffi_err(format!("invalid {what}: {e}")))
+}
+
+async fn send_pair_reject(
+    stream: &mut TcpStream,
+    channel: &mut SecureChannel,
+    message: String,
+) -> Result<(), FfiError> {
+    let response = json!({
+        "v": PAIR_PROTOCOL_VERSION,
+        "ok": false,
+        "error": message,
+        "trust_bundle": Value::Null,
+    });
+    send_sealed_json(stream, channel, &response).await
+}
+
+/// Stable 6-digit confirmation code derived from the invite nonce so both the
+/// inviter and the joining device can display the same code while pairing.
+fn invite_safety_code(nonce: &str) -> String {
+    let digest = trove_core::identity::sha256_hex(nonce.as_bytes());
+    let n = u32::from_str_radix(&digest[..8], 16).unwrap_or(0) % 1_000_000;
+    format!("{n:06}")
+}
+
+/// Safety code a joining device can show for a `trove-pair:v4:…` code.
+pub fn pairing_code_safety(code: &str) -> Result<String, FfiError> {
+    let parsed = LanPairingCode::from_code(code).map_err(ffi_err)?;
+    Ok(invite_safety_code(&parsed.invite.nonce))
+}
+
+/// Best-effort LAN IPv4 address for this machine (default route interface).
+fn default_route_ipv4() -> Option<Ipv4Addr> {
+    for target in ["192.168.1.1:9", "10.255.255.255:9", "8.8.8.8:9"] {
+        let Ok(socket) = std::net::UdpSocket::bind("0.0.0.0:0") else {
+            continue;
+        };
+        if socket.connect(target).is_err() {
+            continue;
+        }
+        if let Ok(SocketAddr::V4(addr)) = socket.local_addr() {
+            let ip = *addr.ip();
+            if !ip.is_loopback() && !ip.is_unspecified() {
+                return Some(ip);
+            }
+        }
+    }
+    None
+}
+
+/// Candidate LAN IPv4 addresses from active non-loopback, non-tunnel
+/// interfaces, preferring physical/Wi-Fi interfaces and private ranges, with
+/// the default-route address first so reachable LANs win over VPNs.
+fn local_lan_ipv4s() -> Vec<Ipv4Addr> {
+    let mut found: Vec<(String, Ipv4Addr)> = Vec::new();
+    #[cfg(unix)]
+    unsafe {
+        let mut ifap: *mut libc::ifaddrs = std::ptr::null_mut();
+        if libc::getifaddrs(&mut ifap) == 0 {
+            let mut cur = ifap;
+            while !cur.is_null() {
+                let ifa = &*cur;
+                cur = ifa.ifa_next;
+                if ifa.ifa_addr.is_null() {
+                    continue;
+                }
+                let family = (*ifa.ifa_addr).sa_family as i32;
+                if family != libc::AF_INET {
+                    continue;
+                }
+                let flags = ifa.ifa_flags as u32;
+                if flags & (libc::IFF_UP as u32) == 0
+                    || flags & (libc::IFF_LOOPBACK as u32) != 0
+                    || flags & (libc::IFF_POINTOPOINT as u32) != 0
+                {
+                    continue;
+                }
+                let addr = &*(ifa.ifa_addr as *const libc::sockaddr_in);
+                let ip = Ipv4Addr::from(u32::from_be(addr.sin_addr.s_addr));
+                if ip.is_loopback() || ip.is_link_local() || ip.is_unspecified() {
+                    continue;
+                }
+                let name = if ifa.ifa_name.is_null() {
+                    String::new()
+                } else {
+                    std::ffi::CStr::from_ptr(ifa.ifa_name)
+                        .to_string_lossy()
+                        .to_string()
+                };
+                found.push((name, ip));
+            }
+            libc::freeifaddrs(ifap);
+        }
+    }
+    found.sort_by_key(|(name, ip)| {
+        let iface_score = if name.starts_with("en")
+            || name.starts_with("wlan")
+            || name.starts_with("eth")
+        {
+            0
+        } else {
+            2
+        };
+        let private_score = if ip.is_private() { 0 } else { 1 };
+        (private_score, iface_score)
+    });
+    let mut out: Vec<Ipv4Addr> = Vec::new();
+    if let Some(default_ip) = default_route_ipv4() {
+        out.push(default_ip);
+    }
+    for (_, ip) in found {
+        if !out.contains(&ip) {
+            out.push(ip);
+        }
+    }
+    out
+}
+
+fn make_pairing_result(
+    vault: &Vault,
+    peer_device_id: &str,
+    peer_name: &str,
+    peer_platform: &str,
+    stats: &Stats,
+) -> LanPairingResult {
+    let files = vault.list_files(false);
+    let files_total = files.len() as u32;
+    let files_local = files.iter().filter(|f| f.local_available).count() as u32;
+    LanPairingResult {
+        vault_id: vault.vault_id().to_string(),
+        vault_name: vault.vault_name().to_string(),
+        peer_device_id: peer_device_id.to_string(),
+        peer_name: peer_name.to_string(),
+        peer_platform: peer_platform.to_string(),
+        files_total,
+        files_local,
+        ops_out: stats.ops_out,
+        ops_in: stats.ops_in,
+        blobs_received: stats.blobs_received,
+        blobs_sent: stats.blobs_sent,
+    }
+}
+
+struct PendingPair {
+    stream: TcpStream,
+    channel: SecureChannel,
+    vault: Vault,
+    _lock: crate::lock::VaultSyncLock,
+    invite_nonce: String,
+    device: DevicePublic,
+    peer_name: String,
+    peer_platform: String,
+}
+
+/// Interactive Hub-less LAN pairing session on the inviter side:
+/// `lan_pairing_start` creates a signed invite + binds an ephemeral LAN port;
+/// the UI shows the code, `wait_for_request` returns the pending device details
+/// + safety code, then `approve`, `deny`, or `cancel` completes the session.
+#[derive(uniffi::Object)]
+pub struct LanPairingSession {
+    data_dir: String,
+    code: String,
+    address: String,
+    expires_at: u64,
+    invite_nonce: String,
+    listener: Mutex<Option<std::net::TcpListener>>,
+    pending: tokio::sync::Mutex<Option<PendingPair>>,
+    cancel_notify: tokio::sync::Notify,
+}
+
+#[uniffi::export(async_runtime = "tokio")]
+impl LanPairingSession {
+    pub fn code(&self) -> String {
+        self.code.clone()
+    }
+
+    pub fn address(&self) -> String {
+        self.address.clone()
+    }
+
+    pub fn expires_at(&self) -> u64 {
+        self.expires_at
+    }
+
+    /// Wait for a nearby device to connect and redeem the invite. Returns the
+    /// device's claimed name/platform and the handshake safety code for the
+    /// user to confirm before approving.
+    pub async fn wait_for_request(
+        &self,
+        timeout_secs: u64,
+    ) -> Result<LanPairingRequest, FfiError> {
+        let timeout = Duration::from_secs(timeout_secs.max(5));
+        let wait = tokio::time::timeout(timeout, async {
+            let std_listener = self
+                .listener
+                .lock()
+                .unwrap_or_else(|p| p.into_inner())
+                .take()
+                .ok_or_else(|| ffi_err("pairing session is no longer waiting for a device"))?;
+            std_listener
+                .set_nonblocking(true)
+                .map_err(|e| ffi_err(e.to_string()))?;
+            let listener =
+                TcpListener::from_std(std_listener).map_err(|e| ffi_err(e.to_string()))?;
+            let (mut stream, _addr) = listener
+                .accept()
+                .await
+                .map_err(|e| ffi_err(format!("LAN pairing accept failed: {e}")))?;
+            let _ = stream.set_nodelay(true);
+            let lock = crate::lock::VaultSyncLock::acquire(&self.data_dir).await?;
+            let mut vault = Vault::open(Path::new(&self.data_dir)).map_err(ffi_err)?;
+            let (mut channel, remote_static) = handshake_responder_raw(&mut stream, &vault).await?;
+            let request = recv_sealed_json(&mut stream, &mut channel, "pair request").await?;
+            let version = request.get("v").and_then(Value::as_u64).unwrap_or(0) as u32;
+            let invite_nonce = request
+                .get("invite_nonce")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_string();
+            let request_vault = request.get("vault").and_then(Value::as_str).unwrap_or("");
+            let device: DevicePublic = match request
+                .get("device")
+                .cloned()
+                .map(serde_json::from_value)
+                .transpose()
+            {
+                Ok(Some(device)) => device,
+                _ => {
+                    let message = "pairing request is missing the device keys";
+                    let _ = send_pair_reject(&mut stream, &mut channel, message.into()).await;
+                    return Err(ffi_err(message));
+                }
+            };
+            let name = request
+                .get("name")
+                .and_then(Value::as_str)
+                .unwrap_or("Nearby device")
+                .to_string();
+            let platform = request
+                .get("platform")
+                .and_then(Value::as_str)
+                .unwrap_or("unknown")
+                .to_string();
+            if version != PAIR_PROTOCOL_VERSION
+                || request_vault != vault.vault_id()
+                || invite_nonce != self.invite_nonce
+            {
+                let message = "pairing request is for another vault, invite, or protocol version";
+                let _ = send_pair_reject(&mut stream, &mut channel, message.into()).await;
+                return Err(ffi_err(message));
+            }
+            let remote_noise_hex = hex::encode(&remote_static);
+            if !remote_noise_hex.eq_ignore_ascii_case(&device.noise_public) {
+                let message = "pairing device key does not match its Noise handshake";
+                let _ = send_pair_reject(&mut stream, &mut channel, message.into()).await;
+                return Err(ffi_err(message));
+            }
+            let now = now_millis();
+            if !vault.pending_invite_valid(&self.invite_nonce, now) {
+                let message = "pairing invite has expired or was already used";
+                let _ = send_pair_reject(&mut stream, &mut channel, message.into()).await;
+                return Err(ffi_err(message));
+            }
+            let code = invite_safety_code(&self.invite_nonce);
+            let device_id = device.device_id.clone();
+            *self.pending.lock().await = Some(PendingPair {
+                stream,
+                channel,
+                vault,
+                _lock: lock,
+                invite_nonce,
+                device,
+                peer_name: name.clone(),
+                peer_platform: platform.clone(),
+            });
+            Ok(LanPairingRequest {
+                device_id,
+                name,
+                platform,
+                safety_code: code,
+            })
+        });
+        tokio::select! {
+            result = wait => result.map_err(|_| ffi_err("LAN pairing timed out waiting for a device"))?,
+            _ = self.cancel_notify.notified() => Err(ffi_err("LAN pairing was cancelled")),
+        }
+    }
+
+    /// Trust the pending device, send the signed trust bundle, and run the
+    /// initial peer sync over the same encrypted connection.
+    pub async fn approve(&self) -> Result<LanPairingResult, FfiError> {
+        let pending = self
+            .pending
+            .lock()
+            .await
+            .take()
+            .ok_or_else(|| ffi_err("there is no pending pairing request to approve"))?;
+        let PendingPair {
+            mut stream,
+            mut channel,
+            mut vault,
+            _lock,
+            invite_nonce,
+            device,
+            peer_name,
+            peer_platform,
+        } = pending;
+        let now = now_millis();
+        let peer = match vault.pair_device(&invite_nonce, device, &peer_name, &peer_platform, now) {
+            Ok(peer) => peer,
+            Err(error) => {
+                let _ = send_pair_reject(&mut stream, &mut channel, error.to_string()).await;
+                return Err(ffi_err(error.to_string()));
+            }
+        };
+        let bundle: TrustBundle = vault.trust_bundle(now).map_err(ffi_err)?;
+        let response = json!({
+            "v": PAIR_PROTOCOL_VERSION,
+            "ok": true,
+            "error": Value::Null,
+            "trust_bundle": serde_json::to_value(&bundle).map_err(|e| ffi_err(e.to_string()))?,
+        });
+        send_sealed_json(&mut stream, &mut channel, &response).await?;
+        let mut conn = PeerConn::new(stream, channel);
+        let mut stats = Stats::default();
+        run_responder(&mut conn, &mut vault, &peer.device_id, &mut stats).await?;
+        Ok(make_pairing_result(
+            &vault,
+            &peer.device_id,
+            &peer.name,
+            &peer.platform,
+            &stats,
+        ))
+    }
+
+    /// Decline the pending pairing request.
+    pub async fn deny(&self) -> Result<(), FfiError> {
+        let pending = self
+            .pending
+            .lock()
+            .await
+            .take()
+            .ok_or_else(|| ffi_err("there is no pending pairing request to deny"))?;
+        let PendingPair {
+            mut stream,
+            mut channel,
+            ..
+        } = pending;
+        send_pair_reject(
+            &mut stream,
+            &mut channel,
+            "Pairing was declined on the other device".into(),
+        )
+        .await
+    }
+
+    /// Stop listening / drop any pending connection and invalidate the session.
+    pub async fn cancel(&self) -> Result<(), FfiError> {
+        self.listener
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .take();
+        self.pending.lock().await.take();
+        self.cancel_notify.notify_waiters();
+        Ok(())
+    }
+}
+
+/// Create a LAN pairing session: binds an ephemeral LAN port, creates a signed
+/// one-time invite, and encodes both in a `trove-pair:v4:…` code.
+pub fn start_pairing(data_dir: &str, ttl_secs: u64) -> Result<Arc<LanPairingSession>, FfiError> {
+    let ttl = if ttl_secs == 0 { 120 } else { ttl_secs };
+    let mut vault = Vault::open(Path::new(data_dir)).map_err(ffi_err)?;
+    let invite = vault
+        .create_invite(now_millis(), ttl.saturating_mul(1000))
+        .map_err(ffi_err)?;
+    let listener = std::net::TcpListener::bind(("0.0.0.0", 0))
+        .map_err(|e| ffi_err(format!("LAN pairing listener bind failed: {e}")))?;
+    let port = listener
+        .local_addr()
+        .map_err(|e| ffi_err(e.to_string()))?
+        .port();
+    let mut ips = local_lan_ipv4s();
+    if ips.is_empty() {
+        ips.push(Ipv4Addr::LOCALHOST);
+    }
+    let address = format!("{}:{port}", ips[0]);
+    let alternates: Vec<String> = ips
+        .iter()
+        .skip(1)
+        .map(|ip| format!("{ip}:{port}"))
+        .collect();
+    let code = LanPairingCode::with_alternates(address.clone(), alternates, invite.clone())
+        .to_code()
+        .map_err(ffi_err)?;
+    Ok(Arc::new(LanPairingSession {
+        data_dir: data_dir.to_string(),
+        code,
+        address,
+        expires_at: invite.expires_at,
+        invite_nonce: invite.nonce,
+        listener: Mutex::new(Some(listener)),
+        pending: tokio::sync::Mutex::new(None),
+        cancel_notify: tokio::sync::Notify::new(),
+    }))
+}
+
+/// Join a vault by redeeming a LAN pairing code from another device: joins the
+/// vault, connects to the inviter over Noise-sealed TCP, receives the signed
+/// trust bundle, and runs an initial peer sync.
+pub async fn join_pairing(
+    data_dir: &str,
+    code: &str,
+    name: &str,
+    platform: &str,
+    timeout_secs: u64,
+) -> Result<LanPairingResult, FfiError> {
+    let timeout = Duration::from_secs(timeout_secs.max(5));
+    tokio::time::timeout(timeout, async move {
+        let parsed = LanPairingCode::from_code(code).map_err(ffi_err)?;
+        let invite = parsed.invite.clone();
+        let dir = Path::new(data_dir);
+        std::fs::create_dir_all(dir).map_err(|e| ffi_err(e.to_string()))?;
+        let _lock = crate::lock::VaultSyncLock::acquire(data_dir).await?;
+        let now = now_millis();
+        let mut vault = Vault::join(dir, &invite, name, platform, now).map_err(ffi_err)?;
+        let outcome: Result<LanPairingResult, FfiError> = async {
+            let mut last_error = String::new();
+            let mut connected: Option<TcpStream> = None;
+            for address in parsed.addresses() {
+                match tokio::time::timeout(Duration::from_secs(3), TcpStream::connect(&address))
+                    .await
+                {
+                    Ok(Ok(stream)) => {
+                        connected = Some(stream);
+                        break;
+                    }
+                    Ok(Err(error)) => {
+                        last_error = format!("connect to pairing device {address} failed: {error}");
+                    }
+                    Err(_) => {
+                        last_error = format!("connect to pairing device {address} timed out");
+                    }
+                }
+            }
+            let mut stream = connected.ok_or_else(|| {
+                ffi_err(if last_error.is_empty() {
+                    "connect to pairing device failed".into()
+                } else {
+                    last_error
+                })
+            })?;
+            let _ = stream.set_nodelay(true);
+            let mut channel =
+                handshake_initiator(&mut stream, &vault, &invite.inviter_noise_public).await?;
+            let request = json!({
+                "v": PAIR_PROTOCOL_VERSION,
+                "invite_nonce": invite.nonce.clone(),
+                "vault": invite.vault.clone(),
+                "device": serde_json::to_value(vault.identity().public()).map_err(|e| ffi_err(e.to_string()))?,
+                "name": name,
+                "platform": platform,
+            });
+            send_sealed_json(&mut stream, &mut channel, &request).await?;
+            let response = recv_sealed_json(&mut stream, &mut channel, "pair response").await?;
+            if response.get("ok").and_then(Value::as_bool) != Some(true) {
+                let error = response
+                    .get("error")
+                    .and_then(Value::as_str)
+                    .unwrap_or("pairing was rejected")
+                    .to_string();
+                return Err(ffi_err(error));
+            }
+            let bundle: TrustBundle = response
+                .get("trust_bundle")
+                .cloned()
+                .map(serde_json::from_value)
+                .transpose()
+                .map_err(|e| ffi_err(e.to_string()))?
+                .ok_or_else(|| ffi_err("pairing response is missing the trust bundle"))?;
+            vault.apply_trust_bundle(&bundle).map_err(ffi_err)?;
+            let mut conn = PeerConn::new(stream, channel);
+            let mut stats = Stats::default();
+            run_initiator(&mut conn, &mut vault, &invite.inviter_device, &mut stats).await?;
+            Ok(make_pairing_result(
+                &vault,
+                &invite.inviter_device,
+                &invite.inviter_name,
+                "unknown",
+                &stats,
+            ))
+        }
+        .await;
+        match outcome {
+            Ok(result) => Ok(result),
+            Err(error) => {
+                drop(vault);
+                drop(_lock);
+                let _ = std::fs::remove_dir_all(dir);
+                Err(error)
+            }
+        }
+    })
+    .await
+    .map_err(|_| ffi_err("LAN pairing timed out"))?
+}
+
 /// Broadcast a signed `files.added` announcement to paired devices listening on
 /// the local network. The datagram carries only ids, timestamp, content hashes
 /// and an Ed25519 signature — receivers verify the sender against their trusted
@@ -718,6 +1268,89 @@ mod tests {
             duration_ms: None,
             captured_at: None,
         })
+    }
+
+    #[tokio::test]
+    async fn lan_pairing_trusts_and_syncs_without_hub() {
+        let dir = tempfile::tempdir().unwrap();
+        let a_dir = dir.path().join("a");
+        let b_dir = dir.path().join("b");
+
+        let mut a = Vault::create(&a_dir, "LAN Pair Vault", "LAN Mac", "macos").unwrap();
+        let file = a
+            .import_bytes(
+                "notes.txt",
+                b"paired over lan",
+                "macos",
+                None,
+            )
+            .unwrap();
+        drop(a);
+
+        let a_dir_s = a_dir.to_string_lossy().to_string();
+        let session = start_pairing(&a_dir_s, 60).expect("start pairing session");
+        let code = session.code();
+        let server_code = code.clone();
+        let server = tokio::spawn(async move {
+            let request = session.wait_for_request(20).await.expect("pair request");
+            assert_eq!(request.name, "LAN Phone");
+            assert_eq!(request.platform, "ios");
+            assert_eq!(request.safety_code.len(), 6);
+            assert_eq!(
+                request.safety_code,
+                pairing_code_safety(&server_code).unwrap()
+            );
+            session.approve().await
+        });
+        tokio::time::sleep(Duration::from_millis(150)).await;
+
+        let b_dir_s = b_dir.to_string_lossy().to_string();
+        let joined = join_pairing(&b_dir_s, &code, "LAN Phone", "ios", 20)
+            .await
+            .expect("LAN join should succeed");
+        let served = server
+            .await
+            .unwrap()
+            .expect("LAN pairing approve should succeed");
+        assert_eq!(joined.vault_name, "LAN Pair Vault");
+        assert_eq!(joined.peer_name, "LAN Mac");
+        assert_eq!(served.peer_name, "LAN Phone");
+        assert!(joined.files_local >= 1);
+        assert!(served.files_total >= 1);
+
+        let a2 = Vault::open(&a_dir).unwrap();
+        let b2 = Vault::open(&b_dir).unwrap();
+        assert_eq!(a2.vault_id(), b2.vault_id());
+        assert!(a2.devices().iter().any(|d| d.name == "LAN Phone" && !d.revoked));
+        assert!(b2.devices().iter().any(|d| d.name == "LAN Mac" && !d.revoked));
+        assert!(b2.get_file(&file.content_hash).unwrap().local_available);
+    }
+
+    #[tokio::test]
+    async fn lan_pairing_deny_rejects_and_cleans_up_partial_vault() {
+        let dir = tempfile::tempdir().unwrap();
+        let a_dir = dir.path().join("a");
+        let b_dir = dir.path().join("b");
+        let a_dir_s = a_dir.to_string_lossy().to_string();
+        let _a = Vault::create(&a_dir, "Deny Vault", "Mac", "macos").unwrap();
+
+        let session = start_pairing(&a_dir_s, 60).expect("start pairing session");
+        let code = session.code();
+        let server = tokio::spawn(async move {
+            let request = session.wait_for_request(20).await.expect("pair request");
+            assert_eq!(request.name, "Stranger");
+            session.deny().await.expect("deny");
+        });
+        tokio::time::sleep(Duration::from_millis(150)).await;
+        let b_dir_s = b_dir.to_string_lossy().to_string();
+        let error = join_pairing(&b_dir_s, &code, "Stranger", "android", 20)
+            .await
+            .expect_err("denied pairing must fail");
+        assert!(error.to_string().contains("declined"), "error: {error}");
+        server.await.unwrap();
+        assert!(!b_dir.join("vault.json").exists());
+        let a2 = Vault::open(&a_dir).unwrap();
+        assert_eq!(a2.devices().len(), 1);
     }
 
     #[tokio::test]

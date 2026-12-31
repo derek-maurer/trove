@@ -1,7 +1,11 @@
 package dev.trove.app
 
+import android.Manifest
 import android.app.Application
+import android.content.pm.PackageManager
+import android.os.Build
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Job
@@ -16,6 +20,8 @@ import uniffi.trove_ffi.Category
 import uniffi.trove_ffi.DeviceSummary
 import uniffi.trove_ffi.FileSummary
 import uniffi.trove_ffi.HubSyncSummary
+import uniffi.trove_ffi.LanPairingRequest
+import uniffi.trove_ffi.LanPairingSession
 import uniffi.trove_ffi.TroveVault
 import java.io.File
 
@@ -28,6 +34,7 @@ data class TroveUiState(
     val devices: List<DeviceSummary> = emptyList(),
     val pairing: Boolean = false,
     val pairingError: String? = null,
+    val pairingSafetyCode: String? = null,
     val syncing: Boolean = false,
     val syncMessage: String? = null,
     val syncError: String? = null,
@@ -38,6 +45,12 @@ data class TroveUiState(
     val lanEnabled: Boolean = false,
     val lanStatus: String? = null,
     val lanPeers: List<LanPeer> = emptyList(),
+    val lanPairingCode: String? = null,
+    val lanPairingAddress: String? = null,
+    val lanPairing: Boolean = false,
+    val lanPairingRequest: LanPairingRequest? = null,
+    val lanPairingError: String? = null,
+    val lanPairingMessage: String? = null,
     val adopting: Boolean = false,
     val adoptError: String? = null,
 )
@@ -52,6 +65,7 @@ class TroveViewModel(application: Application) : AndroidViewModel(application) {
     }
     private var detailPreviewKey: String? = null
     private var detailPreviewCache: ImageBitmap? = null
+    private var lanPairingSession: LanPairingSession? = null
     private val lanNsd = LanNsd(application) { peers -> _ui.update { it.copy(lanPeers = peers) } }
     private var lanJob: Job? = null
     val lanPort: Int = 47820
@@ -77,7 +91,12 @@ class TroveViewModel(application: Application) : AndroidViewModel(application) {
                     val announcement = repo.lanWatchAnnouncements(47821, 20u)
                     if (announcement != null && announcement.vaultId == _ui.value.vaultId) {
                         if (_ui.value.syncing) delay(700)
-                        syncNow()
+                        if (repo.hubUrl() != null) {
+                            syncNow()
+                        } else {
+                            val peer = _ui.value.lanPeers.firstOrNull { it.deviceId == announcement.deviceId }
+                            if (peer != null) syncWithLan(peer.address, peer.deviceId, peer.name)
+                        }
                     }
                 } catch (_: Exception) {
                     delay(2000)
@@ -100,12 +119,16 @@ class TroveViewModel(application: Application) : AndroidViewModel(application) {
             }
             vault = opened
             refresh()
+            if (canUseLan()) lanNsd.startDiscovery()
             if (repo.hubUrl() != null) {
                 SyncScheduler.schedule(appContext)
                 syncNow()
             }
         }
     }
+
+    private fun canUseLan(): Boolean = Build.VERSION.SDK_INT < 36 ||
+        ContextCompat.checkSelfPermission(appContext, Manifest.permission.ACCESS_LOCAL_NETWORK) == PackageManager.PERMISSION_GRANTED
 
     fun useWithoutHub() {
         viewModelScope.launch {
@@ -121,11 +144,18 @@ class TroveViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun pair(code: String) {
-        if (code.isBlank() || _ui.value.pairing) return
+        val trimmed = code.trim()
+        if (trimmed.isBlank() || _ui.value.pairing) return
+        if (trimmed.startsWith("trove-pair:v4:")) {
+            val safety = runCatching { repo.lanPairingCodeSafety(trimmed) }.getOrNull()
+            _ui.update { it.copy(pairingSafetyCode = safety) }
+            pairNearby(trimmed)
+            return
+        }
         _ui.update { it.copy(pairing = true, pairingError = null) }
         viewModelScope.launch {
             try {
-                repo.pairWithHub(code)
+                repo.pairWithHub(trimmed)
                 val opened = repo.openExisting()
                 if (opened == null) error("Vault was not created")
                 vault = opened
@@ -142,6 +172,146 @@ class TroveViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
         }
+    }
+
+    /** Join a nearby device's vault using its LAN pairing code — no Hub needed. */
+    private fun pairNearby(code: String) {
+        _ui.update { it.copy(pairing = true, pairingError = null) }
+        viewModelScope.launch {
+            try {
+                val result = repo.lanPairingJoin(code, repo.deviceName)
+                vault = repo.openExisting()
+                _ui.update {
+                    it.copy(
+                        pairing = false,
+                        pairingSafetyCode = null,
+                        needsOnboarding = false,
+                        pairingError = null,
+                        lanPairingMessage = "Joined ${result.vaultName} — paired with ${result.peerName}",
+                        syncMessage = "Joined ${result.vaultName} — paired with ${result.peerName}",
+                    )
+                }
+                refresh()
+                if (canUseLan()) setLanEnabled(true)
+            } catch (e: Exception) {
+                _ui.update {
+                    it.copy(
+                        pairing = false,
+                        pairingSafetyCode = null,
+                        pairingError = e.message ?: "Pairing failed",
+                    )
+                }
+            }
+        }
+    }
+
+    /** Create a one-time LAN pairing code and wait for a nearby device to request pairing. */
+    fun createLanPairingInvite() {
+        if (vault == null || _ui.value.lanPairing) return
+        try {
+            val session = repo.lanPairingStart(180u)
+            lanPairingSession = session
+            _ui.update {
+                it.copy(
+                    lanPairingCode = session.code(),
+                    lanPairingAddress = session.address(),
+                    lanPairingRequest = null,
+                    lanPairing = true,
+                    lanPairingError = null,
+                    lanPairingMessage = null,
+                )
+            }
+            viewModelScope.launch {
+                try {
+                    val request = session.waitForRequest(240u)
+                    if (lanPairingSession === session) {
+                        _ui.update { it.copy(lanPairingRequest = request) }
+                    }
+                } catch (e: Exception) {
+                    if (lanPairingSession === session) {
+                        lanPairingSession = null
+                        val message = e.message ?: "Pairing failed"
+                        _ui.update {
+                            it.copy(
+                                lanPairing = false,
+                                lanPairingCode = null,
+                                lanPairingAddress = null,
+                                lanPairingError = if (message.contains("cancelled", ignoreCase = true)) null else message,
+                            )
+                        }
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            _ui.update { it.copy(lanPairingError = e.message ?: "Could not create pairing code") }
+        }
+    }
+
+    fun approveLanPairing() {
+        val session = lanPairingSession ?: return
+        val request = _ui.value.lanPairingRequest ?: return
+        _ui.update { it.copy(lanPairingRequest = null) }
+        viewModelScope.launch {
+            try {
+                val result = session.approve()
+                refresh()
+                clearPreviews()
+                lanPairingSession = null
+                _ui.update {
+                    it.copy(
+                        lanPairing = false,
+                        lanPairingCode = null,
+                        lanPairingAddress = null,
+                        lanPairingMessage = "Paired with ${result.peerName} — ${result.filesLocal} of ${result.filesTotal} files synced",
+                        syncMessage = "Paired with ${request.name}",
+                    )
+                }
+                if (canUseLan()) setLanEnabled(true)
+            } catch (e: Exception) {
+                lanPairingSession = null
+                _ui.update {
+                    it.copy(
+                        lanPairing = false,
+                        lanPairingCode = null,
+                        lanPairingAddress = null,
+                        lanPairingError = e.message ?: "Pairing failed",
+                    )
+                }
+            }
+        }
+    }
+
+    fun denyLanPairing() {
+        val session = lanPairingSession ?: return
+        lanPairingSession = null
+        _ui.update {
+            it.copy(
+                lanPairingRequest = null,
+                lanPairing = false,
+                lanPairingCode = null,
+                lanPairingAddress = null,
+                lanPairingMessage = "Pairing request declined",
+            )
+        }
+        viewModelScope.launch {
+            runCatching { session.deny() }
+            runCatching { session.cancel() }
+        }
+    }
+
+    fun cancelLanPairing() {
+        val session = lanPairingSession ?: return
+        lanPairingSession = null
+        _ui.update {
+            it.copy(
+                lanPairing = false,
+                lanPairingCode = null,
+                lanPairingAddress = null,
+                lanPairingRequest = null,
+                lanPairingError = null,
+            )
+        }
+        viewModelScope.launch { runCatching { session.cancel() } }
     }
 
     fun adoptIntoHub(code: String) {
@@ -173,7 +343,16 @@ class TroveViewModel(application: Application) : AndroidViewModel(application) {
         if (vault == null) return
         if (_ui.value.syncing) return
         if (repo.hubUrl() == null) {
-            _ui.update { it.copy(syncMessage = "Local only — pair with a Hub to sync", syncError = null) }
+            val state = _ui.value
+            val peer = state.lanPeers.firstOrNull { p ->
+                p.vaultId == state.vaultId && p.deviceId != state.deviceId &&
+                    state.devices.any { it.deviceId == p.deviceId && !it.revoked }
+            }
+            if (peer != null) {
+                syncWithLan(peer.address, peer.deviceId, peer.name)
+            } else {
+                _ui.update { it.copy(syncMessage = "Local only — pair a device over LAN or a Hub to sync", syncError = null) }
+            }
             return
         }
         _ui.update { it.copy(syncing = true, syncMessage = "Syncing with Hub…", syncError = null) }
@@ -233,7 +412,18 @@ class TroveViewModel(application: Application) : AndroidViewModel(application) {
             syncNow()
         } else {
             // A share-target save may have landed while this activity was paused.
-            viewModelScope.launch { refresh() }
+            viewModelScope.launch {
+                refresh()
+                if (canUseLan()) {
+                    lanNsd.startDiscovery()
+                    val state = _ui.value
+                    val peer = state.lanPeers.firstOrNull { p ->
+                        p.vaultId == state.vaultId && p.deviceId != state.deviceId &&
+                            state.devices.any { it.deviceId == p.deviceId && !it.revoked }
+                    }
+                    if (peer != null) syncWithLan(peer.address, peer.deviceId, peer.name)
+                }
+            }
         }
     }
 

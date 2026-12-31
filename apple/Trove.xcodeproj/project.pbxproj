@@ -8,6 +8,8 @@
 
 /* Begin PBXBuildFile section */
 		0D4CC8A804FEEFED8101C570 /* LanDiscovery.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAD882C16A0B4790DB1C800 /* LanDiscovery.swift */; };
+		0DFEC80090C36BB8690113E2 /* QRCode.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFA28DCDD28F99447323927E /* QRCode.swift */; };
+		10973743EF54A406B1AD13FB /* QRCode.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFA28DCDD28F99447323927E /* QRCode.swift */; };
 		135B35734E2B64A2470A1AAD /* MacViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47BCF321AA582D9FDA84F57A /* MacViewModel.swift */; };
 		14FEDE8E1B740B0B0DAE6B1C /* TroveShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 27076993C6B43D6D9554AD0E /* TroveShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		15BBFDE4943EC8D1D43AE861 /* TroveCore.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = A421EF37CE912DBCD79EE4FE /* TroveCore.xcframework */; };
@@ -81,6 +83,7 @@
 		D39C19498DAF8FEC870ED488 /* TroveMacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TroveMacApp.swift; sourceTree = "<group>"; };
 		D4E876421222BD84567D7B1D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		D5A0CB08ED5D36E50A6FA4D8 /* Trove.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Trove.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		FFA28DCDD28F99447323927E /* QRCode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRCode.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -170,6 +173,7 @@
 			isa = PBXGroup;
 			children = (
 				AAAD882C16A0B4790DB1C800 /* LanDiscovery.swift */,
+				FFA28DCDD28F99447323927E /* QRCode.swift */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -330,6 +334,7 @@
 				7A250398842A19B2F59FEE7D /* MacTheme.swift in Sources */,
 				135B35734E2B64A2470A1AAD /* MacViewModel.swift in Sources */,
 				2D4483A4334A9EB7B2B57C85 /* MacViews.swift in Sources */,
+				0DFEC80090C36BB8690113E2 /* QRCode.swift in Sources */,
 				FADA4F0AED3044F873ECB920 /* TroveMacApp.swift in Sources */,
 				C2E6D4E028C296C01CD33832 /* trove_ffi.swift in Sources */,
 			);
@@ -340,6 +345,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				0D4CC8A804FEEFED8101C570 /* LanDiscovery.swift in Sources */,
+				10973743EF54A406B1AD13FB /* QRCode.swift in Sources */,
 				69ED4E7633BA29C20AD317B0 /* TroveApp.swift in Sources */,
 				E901AC1EC426CB127A37E7CA /* TroveRepository.swift in Sources */,
 				6B7C2947C8F89855E20BA8C3 /* TroveViewModel.swift in Sources */,

@@ -389,6 +389,8 @@ impl Vault {
         let policy: SyncPolicy = read_json_optional(&dir.join("policy.json"))?.unwrap_or_default();
         let prefs: BTreeMap<String, FilePreference> =
             read_json_optional(&dir.join("prefs.json"))?.unwrap_or_default();
+        let pending_invites: BTreeMap<String, u64> =
+            read_json_optional(&dir.join("pending_invites.json"))?.unwrap_or_default();
         let mut vault = Self {
             dir: dir.clone(),
             meta: meta.clone(),
@@ -405,7 +407,7 @@ impl Vault {
             files: BTreeMap::new(),
             policy,
             prefs,
-            pending_invites: BTreeMap::new(),
+            pending_invites,
         };
         vault.add_self_device();
         if let Some(inviter) = &meta.inviter {
@@ -656,7 +658,13 @@ impl Vault {
         )?;
         self.pending_invites
             .insert(invite.nonce.clone(), invite.expires_at);
+        self.save_pending_invites()?;
         Ok(invite)
+    }
+
+    pub fn pending_invite_valid(&mut self, invite_nonce: &str, now_ms: u64) -> bool {
+        self.pending_invites.retain(|_, exp| *exp > now_ms);
+        self.pending_invites.contains_key(invite_nonce)
     }
 
     pub fn pair_device(
@@ -699,6 +707,7 @@ impl Vault {
         )?;
         let _ = op;
         self.pending_invites.remove(invite_nonce);
+        self.save_pending_invites()?;
         Ok(self
             .devices
             .get(&device.device_id)
@@ -1554,6 +1563,10 @@ impl Vault {
 
     fn save_prefs(&self) -> Result<()> {
         write_json(&self.dir.join("prefs.json"), &self.prefs)
+    }
+
+    fn save_pending_invites(&self) -> Result<()> {
+        write_json(&self.dir.join("pending_invites.json"), &self.pending_invites)
     }
 }
 
